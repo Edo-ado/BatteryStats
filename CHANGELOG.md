@@ -3,6 +3,14 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [versionado semántico](https://semver.org/lang/es/). Mientras la versión sea 0.x, la app está en desarrollo inicial.
 
+## [0.7.0] - 2026-11-24
+
+### Agregado
+- **Batería de periféricos Razer (experimental)**: protocolo documentado por OpenRazer, **desactivado por defecto**
+  (Ajustes → Experimental). Solo consulta el nivel de batería y si está cargando; nunca cambia la configuración.
+  No verificado con un dispositivo real.
+- Diagnóstico: `--razer` activa el proveedor experimental.
+
 ## [0.6.0] - 2026-11-24
 
 ### Agregado
@@ -99,6 +107,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 - Clasificación de marca conocida o genérica y enlaces al software oficial.
 - Iconos en la bandeja del sistema con el % por dispositivo fijado, cierre a la bandeja e instancia única.
 
+[0.7.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Edo-ado/BatteryStats/compare/v0.4.0...v0.4.1

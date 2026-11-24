@@ -22,6 +22,9 @@ public sealed class AppSettings
 
     /// <summary>Cada cuánto se escanean los dispositivos (30, 60, 120 o 300 s).</summary>
     public int RefreshIntervalSeconds { get; set; } = 60;
+
+    /// <summary>Proveedor experimental de Razer (protocolo de OpenRazer, sin verificar con hardware). Desactivado.</summary>
+    public bool ExperimentalRazer { get; set; }
 }
 
 /// <summary>Ajustes en %APPDATA%\BatteryStats\settings.json.</summary>

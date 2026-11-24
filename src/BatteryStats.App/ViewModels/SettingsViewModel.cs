@@ -53,6 +53,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(LowThresholdText))] private double _lowThreshold;
     [ObservableProperty] private IntervalOption? _selectedInterval;
     [ObservableProperty] private string? _exportStatus;
+    [ObservableProperty] private bool _experimentalRazer;
 
     public string LowThresholdText => $"{(int)Math.Round(LowThreshold)} %";
 
@@ -60,6 +61,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnBatteryAlertsChanged(bool value) { if (!_syncing) _controller.SetBatteryAlerts(value); }
     partial void OnLowThresholdChanged(double value) { if (!_syncing) _controller.SetLowBatteryThreshold((int)Math.Round(value)); }
     partial void OnSelectedIntervalChanged(IntervalOption? value) { if (!_syncing && value is not null) _controller.SetRefreshInterval(value.Seconds); }
+    partial void OnExperimentalRazerChanged(bool value) { if (!_syncing) _controller.SetExperimentalRazer(value); }
 
     /// <summary>Copia el estado actual del controlador sin volver a disparar cambios.</summary>
     public void Sync()
@@ -72,6 +74,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             LowThreshold = _controller.LowBatteryThreshold;
             SelectedInterval = Intervals.First(i => i.Seconds == _controller.RefreshIntervalSeconds);
             foreach (var a in Accents) a.IsSelected = a.Option == _controller.Accent;
+            ExperimentalRazer = _controller.ExperimentalRazer;
         }
         finally
         {

@@ -24,6 +24,8 @@ Console.WriteLine("BatteryStats — diagnóstico de dispositivos");
 Console.WriteLine($"{Environment.OSVersion}  |  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
 Console.WriteLine(new string('=', 100));
 
+// --razer: activa el proveedor experimental de Razer (desactivado por defecto).
+BatteryStats.Providers.Windows.Razer.RazerProvider.Enabled = args.Contains("--razer");
 var scanner = WindowsProviders.CreateScanner();
 var result = await scanner.ScanAsync();
 
