@@ -5,6 +5,7 @@
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\BatteryStats.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="11.3.*" />
@@ -12,6 +13,15 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.*" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.*" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+  <!-- Publicación recortada (instalador): HidSharp usa reflexión y no está preparado para recortarse; se conserva entero
+       (0,2 MB). La proyección WinRT sí se recorta (23,7 MB → 0,2 MB), verificada comparando resultados reales. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="HidSharp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BatteryStats.Providers.Windows\BatteryStats.Providers.Windows.csproj" />

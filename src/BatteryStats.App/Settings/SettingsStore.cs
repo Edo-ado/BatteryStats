@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace BatteryStats.App.Settings;
 
@@ -26,7 +27,6 @@ public sealed class AppSettings
 /// <summary>Ajustes en %APPDATA%\BatteryStats\settings.json.</summary>
 public sealed class SettingsStore
 {
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
     private readonly string _path;
 
     public AppSettings Current { get; }
@@ -43,7 +43,7 @@ public sealed class SettingsStore
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path, JsonSerializer.Serialize(Current, Json));
+            File.WriteAllText(_path, JsonSerializer.Serialize(Current, SettingsJsonContext.Default.AppSettings));
         }
         catch (IOException) { /* no bloquear la app por no poder guardar */ }
         catch (UnauthorizedAccessException) { }
@@ -53,7 +53,7 @@ public sealed class SettingsStore
     {
         try
         {
-            return File.Exists(_path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path)) : null;
+            return File.Exists(_path) ? JsonSerializer.Deserialize(File.ReadAllText(_path), SettingsJsonContext.Default.AppSettings) : null;
         }
         catch (Exception)
         {
@@ -61,3 +61,12 @@ public sealed class SettingsStore
         }
     }
 }
+
+/// <summary>
+/// Serializador generado en compilación: la publicación recortada desactiva el JSON por reflexión. Sin esto,
+/// leer settings.json fallaba en silencio y la app empezaba (y guardaba) con los valores por defecto.
+/// Mismos nombres de propiedad que antes: los settings.json existentes se leen igual.
+/// </summary>
+[JsonSourceGenerationOptions(WriteIndented = true)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJsonContext : JsonSerializerContext;

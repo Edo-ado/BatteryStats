@@ -106,7 +106,22 @@ Se comprobó que se detectan los mismos dispositivos con la misma batería.
 | 5 | Instalador con la variante que necesita .NET 9, y oferta de instalarlo si falta | 50 MB frente a 124 MB | Bajo |
 | — | Intervalo de 60 s en vez de 30 s | La mitad de CPU media | Decisión del usuario (ajuste ya disponible) |
 
-## 7. Notas de método
+## 7. Instalador (Velopack, .NET incluido y recortado)
+
+| | Tamaño |
+|---|---|
+| Publicación autocontenida sin recortar | 124,7 MB |
+| **Publicación autocontenida recortada** (`TrimMode=partial`) | **47,1 MB** (`Microsoft.Windows.SDK.NET.dll`: 23,7 → 0,2 MB) |
+| **`BatteryStats-win-Setup.exe`** | **30,0 MB** |
+| Instalada en `%LocalAppData%\BatteryStats` | 75,2 MB (app + `Update.exe` + paquete) |
+
+Verificación del recorte: la herramienta de diagnóstico publicada recortada y sin recortar detecta **exactamente los
+mismos datos** (Logitech HID++, BLE, PnP, HID, SADES); la app recortada se probó en lista, ficha y ajustes, y se hizo
+el ciclo real instalar → abrir → desinstalar. El recorte desactiva el JSON por reflexión: el catálogo de marcas y
+`settings.json` pasaron a serializadores generados (sin ellos la app se cerraba al arrancar y, peor, habría
+reiniciado la configuración). HidSharp se conserva entero (`TrimmerRootAssembly`).
+
+## 8. Notas de método
 
 - Se usó la compilación Release `win-x64` publicada, no la de depuración.
 - En una primera tanda, el script de muestreo no pasaba los argumentos a la app (`$Args` es una variable reservada
