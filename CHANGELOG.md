@@ -3,6 +3,18 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [versionado semántico](https://semver.org/lang/es/). Mientras la versión sea 0.x, la app está en desarrollo inicial.
 
+## [0.8.0] - 2026-11-24
+
+### Agregado
+- **Historial de batería** en la ficha de cada dispositivo con % real: gráfico de las últimas 24 h o 7 días (línea
+  escalonada, huecos donde no hay datos, detalle al pasar el mouse) con mínimo y máximo. Se guarda localmente en
+  `%APPDATA%\BatteryStats\history` solo cuando cambia el % o la carga (o cada 15 min) y se conserva 30 días.
+- Color de gráfico propio por acento, validado para fondo oscuro (luminosidad, saturación y contraste).
+
+### Corregido
+- La ficha de detalle se abre siempre desde arriba.
+- Leer y guardar el historial a la vez (ficha abierta durante un escaneo) ya no puede perder una lectura.
+
 ## [0.7.0] - 2026-11-24
 
 ### Agregado
@@ -107,6 +119,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 - Clasificación de marca conocida o genérica y enlaces al software oficial.
 - Iconos en la bandeja del sistema con el % por dispositivo fijado, cierre a la bandeja e instancia única.
 
+[0.8.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.4.1...v0.5.0

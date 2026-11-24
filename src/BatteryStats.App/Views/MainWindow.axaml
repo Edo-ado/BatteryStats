@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:BatteryStats.App.ViewModels"
+        xmlns:views="using:BatteryStats.App.Views"
         x:Class="BatteryStats.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="BatteryStats"
@@ -127,7 +128,7 @@
       </Panel>
 
       <!-- ============ FICHA DE DETALLE ============ -->
-      <ScrollViewer IsVisible="{Binding IsDetailOpen}">
+      <ScrollViewer x:Name="DetailScroll" IsVisible="{Binding IsDetailOpen}">
         <StackPanel MaxWidth="640" HorizontalAlignment="Left" Margin="0,0,14,14" Spacing="0"
                     DataContext="{Binding SelectedDevice}" x:DataType="vm:DeviceCardViewModel">
 
@@ -166,6 +167,26 @@
           </StackPanel>
           <TextBlock IsVisible="{Binding NoBattery}" Classes="muted" Margin="0,24,0,0"
                      Text="{Binding NoBatteryText}" TextWrapping="Wrap" />
+
+          <!-- Historial de batería (solo dispositivos con % real) -->
+          <StackPanel IsVisible="{Binding HasPercent}" Margin="0,24,0,0" Spacing="8">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Classes="tag" Text="HISTORIAL DE BATERÍA" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="range" Content="24 h" Margin="0,0,6,0"
+                      Classes.selected="{Binding $parent[Window].((vm:MainViewModel)DataContext).Is24h}"
+                      Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SetHistoryRangeCommand}" CommandParameter="24h" />
+              <Button Grid.Column="2" Classes="range" Content="7 días"
+                      Classes.selected="{Binding $parent[Window].((vm:MainViewModel)DataContext).Is7d}"
+                      Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SetHistoryRangeCommand}" CommandParameter="7d" />
+            </Grid>
+            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="8" Padding="8,10,12,6">
+              <views:BatteryHistoryChart Height="150" LineBrush="{DynamicResource ChartLineBrush}"
+                                         Samples="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectedHistory}"
+                                         Range="{Binding $parent[Window].((vm:MainViewModel)DataContext).HistoryRange}" />
+            </Border>
+            <TextBlock Classes="muted" FontSize="11" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).HistorySummary}" />
+          </StackPanel>
 
           <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,24,0,18" />
 

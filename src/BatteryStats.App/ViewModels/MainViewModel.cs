@@ -7,8 +7,11 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace BatteryStats.App.ViewModels;
 
-public partial class MainViewModel(BatteryScanner scanner, SettingsStore settings) : ObservableObject
+public partial class MainViewModel(BatteryScanner scanner, SettingsStore settings, BatteryHistoryStore? history = null)
+    : ObservableObject
 {
+    private readonly BatteryHistoryRecorder? _recorder = history is null ? null : new BatteryHistoryRecorder(history);
+
     private TimeSpan _refreshInterval = TimeSpan.FromSeconds(60);
     private DispatcherTimer? _timer;
 
@@ -63,6 +66,36 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
         _selectedId = card.Id;
         SelectedDisconnected = false;
         SelectedDevice = card;
+        LoadHistory();
+    }
+
+    // ---- Historial de la ficha ----
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Is24h), nameof(Is7d))]
+    private TimeSpan _historyRange = TimeSpan.FromHours(24);
+
+    [ObservableProperty] private IReadOnlyList<HistorySample> _selectedHistory = [];
+    [ObservableProperty] private string _historySummary = "";
+
+    public bool Is24h => HistoryRange == TimeSpan.FromHours(24);
+    public bool Is7d => HistoryRange == TimeSpan.FromDays(7);
+
+    [RelayCommand]
+    private void SetHistoryRange(string range)
+    {
+        HistoryRange = range == "7d" ? TimeSpan.FromDays(7) : TimeSpan.FromHours(24);
+        LoadHistory();
+    }
+
+    private void LoadHistory()
+    {
+        if (history is null || _selectedId is null) { SelectedHistory = []; HistorySummary = ""; return; }
+        var samples = history.Load(_selectedId, DateTimeOffset.Now - HistoryRange);
+        SelectedHistory = samples;
+        HistorySummary = samples.Count == 0
+            ? ""
+            : $"Mínimo {samples.Min(s => s.Percent)} %  ·  máximo {samples.Max(s => s.Percent)} %  ·  {samples.Count} lecturas";
     }
 
     [RelayCommand]
@@ -97,6 +130,8 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
             var result = await Task.Run(() => scanner.ScanAsync());
             LastDevices = result.Devices;
             LastResult = result;
+            // Historial: solo escribe cuando cambia el % o la carga (o cada 15 min); fuera del hilo de la interfaz.
+            if (_recorder is not null) await Task.Run(() => _recorder.Observe(result.Devices));
             ApplyInitialPins(result.Devices);
 
             var visible = result.Devices
@@ -113,6 +148,7 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
                 var again = visible.FirstOrDefault(d => d.Id == _selectedId);
                 SelectedDisconnected = again is null;
                 if (again is not null) SelectedDevice = again;
+                LoadHistory();
             }
 
             IsEmpty = Devices.Count == 0;

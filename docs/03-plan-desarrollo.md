@@ -51,7 +51,7 @@ Ordenados según los dispositivos que tengas o los más populares:
 - [x] Informe de diagnóstico exportable desde Ajustes → Soporte (`Documentos\BatteryStats`).
 - [x] Instalador con Velopack (`tools/build-installer.ps1`): .NET incluido y recortado, ~30 MB, sin administrador.
       Sin actualizaciones automáticas mientras el repositorio sea privado.
-- [ ] Historial de batería (gráfico simple) — opcional.
+- [x] Historial de batería: gráfico de 24 h / 7 días en la ficha (`BatteryHistoryStore`, `BatteryHistoryChart`).
 
 ## Fase 6 — Futuro
 - [ ] Widget de Windows 11.
@@ -65,4 +65,4 @@ Ordenados según los dispositivos que tengas o los más populares:
 Fases 0–3 y 5 completas (el historial de batería queda opcional); Fase 4 con Logitech y SADES. Siguiente:
 1. Verificar Razer con un dispositivo real y quitarle la etiqueta de experimental.
 2. Headsets cuando haya hardware para probar.
-3. Opcional: historial de batería y actualizaciones automáticas (si las releases pasan a ser públicas).
+3. Opcional: actualizaciones automáticas (si las releases pasan a ser públicas).
