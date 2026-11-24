@@ -31,10 +31,10 @@ Objetivo: confirmar con **tus dispositivos reales** qué funciona antes de dise�
 
 ## Fase 3 — Barra de tareas y segundo plano
 - [x] Icono de bandeja por dispositivo fijado, con el % dibujado y adaptado al DPI.
-- [ ] *Flyout* compacto al hacer clic en la bandeja.
+- [x] *Flyout* compacto: el icono de la app abre el panel completo; el icono de un dispositivo, solo ese dispositivo con lectura nueva al abrir.
 - [x] Minimizar a la bandeja y un solo proceso a la vez.
-- [ ] Iniciar con Windows (la app ya acepta `--minimized` para arrancar oculta).
-- [ ] Notificaciones: batería baja (umbral configurable) y carga completa.
+- [x] Iniciar con Windows (casilla en el menú de la bandeja; entrada HKCU\…\Run con `--minimized`).
+- [x] Avisos: batería baja (umbral en `settings.json`, 20 % por defecto) y carga completa; casilla para desactivarlos.
 - **Entregable:** la app se puede usar en el día a día.
 
 ## Fase 4 — Proveedores de marca (2.4 GHz)
@@ -61,8 +61,7 @@ Ordenados según los dispositivos que tengas o los más populares:
 - Cambiar la configuración de los periféricos (DPI, RGB): eso lo hace el software oficial.
 
 ## Próximo paso inmediato
-Fase 0 y 1 completadas (ver resultados en el doc 01, sección 9). Siguiente:
-Bandeja lista: un icono por dispositivo fijado con su % dibujado, más el icono de la app (menú y resumen). Siguiente:
-1. Completar la Fase 3: *flyout* compacto, iniciar con Windows y avisos de batería baja.
-2. Pulir la interfaz de la Fase 2 (vista de detalle, acento configurable).
-3. Optimizar HID++: recordar qué índice respondió para no esperar por ranuras vacías en cada escaneo.
+Fases 0, 1 y 3 completas; Fase 4 con Logitech y SADES. Siguiente:
+1. Fase 2: vista de detalle por dispositivo y sistema de diseño (iconos lineales por tipo, acento configurable).
+2. Optimizar HID++: recordar qué índice respondió para no esperar por ranuras vacías en cada escaneo.
+3. Fase 5: pantalla de ajustes (umbral de batería baja, intervalo) e instalador.

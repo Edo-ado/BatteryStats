@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BatteryStats.App.Views.AlertWindow"
+        Title="BatteryStats"
+        Width="320" SizeToContent="Height"
+        SystemDecorations="None" CanResize="False" ShowInTaskbar="False" Topmost="True" ShowActivated="False"
+        Background="Transparent" TransparencyLevelHint="Transparent">
+
+  <!-- Aviso de batería baja / carga completa. No roba el foco; se cierra solo o con un clic. -->
+  <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+          BorderThickness="1" CornerRadius="10" ClipToBounds="True" Cursor="Hand"
+          PointerPressed="OnClicked">
+    <Grid ColumnDefinitions="4,*">
+      <Border x:Name="AccentBar" Background="{StaticResource AccentBrush}" />
+      <StackPanel Grid.Column="1" Margin="14,12" Spacing="3">
+        <TextBlock x:Name="TitleText" FontSize="13" FontWeight="SemiBold" />
+        <TextBlock x:Name="MessageText" Classes="muted" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

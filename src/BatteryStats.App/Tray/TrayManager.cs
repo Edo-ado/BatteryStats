@@ -15,15 +15,23 @@ public sealed class TrayManager : IDisposable
     private readonly TrayIcons _icons = [];
     private readonly TrayIcon _appIcon;
     private readonly Dictionary<string, (TrayIcon Icon, string Signature)> _deviceIcons = new();
-    private readonly Action _showWindow;
+    private readonly Action<string> _onDeviceIconClick;
 
-    public TrayManager(Application app, Action showWindow, Action refresh, Action exit)
+    /// <summary>Opción con casilla del menú: estado inicial y qué hacer al cambiarla.</summary>
+    public sealed record Toggle(string Header, bool IsChecked, Action<bool> OnChanged);
+
+    /// <param name="onAppIconClick">Clic en el icono de la app: panel con todos los dispositivos.</param>
+    /// <param name="onDeviceIconClick">Clic en el icono de un dispositivo fijado (recibe su Id): panel de ese dispositivo.</param>
+    public TrayManager(Application app, Action onAppIconClick, Action<string> onDeviceIconClick,
+        Action showWindow, Action refresh, Action exit, IEnumerable<Toggle> toggles)
     {
-        _showWindow = showWindow;
+        _onDeviceIconClick = onDeviceIconClick;
 
         var menu = new NativeMenu();
         menu.Items.Add(Item("Abrir BatteryStats", showWindow));
         menu.Items.Add(Item("Actualizar ahora", refresh));
+        menu.Items.Add(new NativeMenuItemSeparator());
+        foreach (var t in toggles) menu.Items.Add(CheckItem(t));
         menu.Items.Add(new NativeMenuItemSeparator());
         menu.Items.Add(Item("Salir", exit));
 
@@ -34,7 +42,7 @@ public sealed class TrayManager : IDisposable
             Menu = menu,
             IsVisible = true,
         };
-        _appIcon.Clicked += (_, _) => showWindow();
+        _appIcon.Clicked += (_, _) => onAppIconClick();
         _icons.Add(_appIcon);
 
         TrayIcon.SetIcons(app, _icons);
@@ -78,7 +86,8 @@ public sealed class TrayManager : IDisposable
                     ToolTipText = tooltip,
                     IsVisible = true,
                 };
-                icon.Clicked += (_, _) => _showWindow();
+                var deviceId = id;
+                icon.Clicked += (_, _) => _onDeviceIconClick(deviceId);
                 _icons.Add(icon);
                 _deviceIcons[id] = (icon, signature);
             }
@@ -111,6 +120,17 @@ public sealed class TrayManager : IDisposable
     }
 
     private static string Truncate(string s) => s.Length <= MaxTooltip ? s : s[..(MaxTooltip - 1)] + "…";
+
+    private static NativeMenuItem CheckItem(Toggle t)
+    {
+        var item = new NativeMenuItem(t.Header) { ToggleType = NativeMenuItemToggleType.CheckBox, IsChecked = t.IsChecked };
+        item.Click += (_, _) =>
+        {
+            item.IsChecked = !item.IsChecked;
+            t.OnChanged(item.IsChecked);
+        };
+        return item;
+    }
 
     private static NativeMenuItem Item(string header, Action action)
     {

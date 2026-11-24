@@ -30,6 +30,7 @@ public sealed partial class DeviceCardViewModel : ObservableObject
     private static readonly IBrush None = new SolidColorBrush(Color.Parse("#3A4253"));
     private static readonly IBrush Neutral = new SolidColorBrush(Color.Parse("#E8EBF1"));
 
+    public string Id => device.Id;
     public string Name => device.Name;
 
     public string KindLabel => device.Kind switch

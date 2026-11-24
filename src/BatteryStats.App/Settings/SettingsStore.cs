@@ -9,6 +9,12 @@ public sealed class AppSettings
 
     /// <summary>En el primer escaneo se fijan automáticamente los dispositivos con batería.</summary>
     public bool InitialPinDone { get; set; }
+
+    /// <summary>Avisos de batería baja y carga completa.</summary>
+    public bool BatteryAlerts { get; set; } = true;
+
+    /// <summary>Porcentaje a partir del cual se avisa de batería baja.</summary>
+    public int LowBatteryThreshold { get; set; } = 20;
 }
 
 /// <summary>Ajustes en %APPDATA%\BatteryStats\settings.json.</summary>

@@ -1,0 +1,58 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:BatteryStats.App.ViewModels"
+        x:Class="BatteryStats.App.Views.FlyoutWindow"
+        x:DataType="vm:MainViewModel"
+        Title="BatteryStats"
+        Width="320" SizeToContent="Height"
+        SystemDecorations="None" CanResize="False" ShowInTaskbar="False" Topmost="True"
+        Background="Transparent" TransparencyLevelHint="Transparent">
+
+  <!-- Panel compacto que se abre al hacer clic en un icono de la bandeja. -->
+  <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+          BorderThickness="1" CornerRadius="10" Padding="16,14">
+    <StackPanel Spacing="12">
+
+      <StackPanel Spacing="2">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="BATTERY" FontSize="13" FontWeight="Bold" LetterSpacing="1.5" />
+          <TextBlock Text="STATS" FontSize="13" FontWeight="Bold" LetterSpacing="1.5" Foreground="{StaticResource AccentBrush}" />
+        </StackPanel>
+        <TextBlock Classes="muted" FontSize="11" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+
+      <TextBlock IsVisible="{Binding IsEmpty}" Classes="muted" Text="No hay periféricos conectados." />
+
+      <ItemsControl ItemsSource="{Binding Devices}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DeviceCardViewModel">
+            <StackPanel Spacing="5" Margin="0,4">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="1">
+                  <TextBlock Classes="tag" FontSize="10" Text="{Binding KindLabel}" />
+                  <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="0">
+                  <TextBlock IsVisible="{Binding HasBattery}" Text="{Binding BatteryText}" FontSize="18" FontWeight="Bold"
+                             Foreground="{Binding BatteryBrush}" HorizontalAlignment="Right" />
+                  <TextBlock IsVisible="{Binding NoBattery}" Text="—" FontSize="18" Classes="muted" HorizontalAlignment="Right" />
+                </StackPanel>
+              </Grid>
+              <ProgressBar Classes="battery" IsVisible="{Binding HasPercent}" Height="4" MinHeight="4"
+                           Value="{Binding BatteryValue}" Foreground="{Binding BatteryBrush}" />
+              <TextBlock Classes="muted" FontSize="11" Text="{Binding ChargingText}" IsVisible="{Binding IsCharging}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Height="1" Background="{StaticResource BorderBrush}" />
+
+      <Grid ColumnDefinitions="*,Auto">
+        <Button Classes="link" Margin="0" Content="Abrir BatteryStats" Click="OnOpenMain" />
+        <Button Grid.Column="1" Classes="link" Margin="0" Content="Actualizar"
+                Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</Window>
