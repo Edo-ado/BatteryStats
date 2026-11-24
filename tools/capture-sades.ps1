@@ -6,15 +6,19 @@
 param(
     [Parameter(Mandatory)] [string] $SadesExe,
     [int] $Seconds = 40,
-    [string] $OutDir = (Join-Path $PSScriptRoot "..\captures")
+    [string] $ExeArgs = "",
+    [string] $OutDir = ""
 )
 
 $ErrorActionPreference = "Stop"
+# En Windows PowerShell 5.1 $PSScriptRoot aún está vacío al evaluar los valores por defecto de param().
+if (-not $OutDir) { $OutDir = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "..\captures" }
+$OutDir = [IO.Path]::GetFullPath($OutDir)
 
 # Auto-elevación: USBPcap necesita permisos de administrador para abrir los concentradores USB.
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
-    $argList = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -SadesExe `"$SadesExe`" -Seconds $Seconds -OutDir `"$OutDir`""
+    $argList = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -SadesExe `"$SadesExe`" -ExeArgs `"$ExeArgs`" -Seconds $Seconds -OutDir `"$OutDir`""
     Start-Process powershell -Verb RunAs -ArgumentList $argList -Wait
     exit
 }
@@ -29,7 +33,7 @@ $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $captures = @()
 foreach ($i in 1..8) {
     $file = Join-Path $OutDir "sades-$stamp-hub$i.pcap"
-    $p = Start-Process $usbpcap -ArgumentList "-d \\.\USBPcap$i -o `"$file`" -A" -WindowStyle Hidden -PassThru
+    $p = Start-Process $usbpcap -ArgumentList "-d \\.\USBPcap$i -o `"$file`" -A --inject-descriptors" -WindowStyle Hidden -PassThru
     $captures += [pscustomobject]@{ Hub = $i; Process = $p; File = $file }
 }
 Start-Sleep -Seconds 3
@@ -38,7 +42,9 @@ Write-Host "Capturando en concentradores: $($active.Hub -join ', ')"
 if (-not $active) { throw "Ningún concentrador USBPcap disponible. ¿Se reinició el PC tras instalar USBPcap?" }
 
 Write-Host "Abriendo el software de SADES ($Seconds s)… Anota el % de batería que muestre."
-$sades = Start-Process $SadesExe -WorkingDirectory (Split-Path $SadesExe) -PassThru
+$startArgs = @{ FilePath = $SadesExe; WorkingDirectory = (Split-Path $SadesExe); PassThru = $true }
+if ($ExeArgs) { $startArgs.ArgumentList = $ExeArgs }
+$sades = Start-Process @startArgs
 Start-Sleep -Seconds $Seconds
 
 Write-Host "Deteniendo…"

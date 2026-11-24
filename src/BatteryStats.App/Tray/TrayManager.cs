@@ -60,7 +60,7 @@ public sealed class TrayManager : IDisposable
         foreach (var (id, d) in wanted)
         {
             // Solo se redibuja si cambió lo que se ve (evita parpadeo en la bandeja).
-            var signature = $"{d.Battery?.Percent}|{d.Battery?.Charging}|{d.Name}";
+            var signature = $"{d.Battery?.Percent}|{d.Battery?.RawLevel}|{d.Battery?.Charging}|{d.Name}";
             var tooltip = Truncate(DeviceLine(d));
 
             if (_deviceIcons.TryGetValue(id, out var existing))
@@ -87,7 +87,13 @@ public sealed class TrayManager : IDisposable
 
     public static string DeviceLine(MergedDevice d)
     {
-        var level = d.Battery?.Percent is { } p ? $"{p}%" : "sin datos";
+        var level = d.Battery switch
+        {
+            { Percent: { } p } => $"{p}%",
+            { RawLevel: { } n } => $"nivel {n}",
+            _ => "sin datos",
+        };
+        if (d.Battery is { IsLive: false } b) level += $" ({ViewModels.DeviceCardViewModel.Age(b.Timestamp)})";
         var state = d.Battery?.Charging switch
         {
             ChargingState.Charging => " · cargando",
@@ -99,7 +105,7 @@ public sealed class TrayManager : IDisposable
 
     private static string BuildSummary(IReadOnlyList<MergedDevice> devices)
     {
-        var withBattery = devices.Where(d => d.Battery?.Percent is not null).ToList();
+        var withBattery = devices.Where(d => d.Battery?.HasAnyLevel == true).ToList();
         if (withBattery.Count == 0) return "BatteryStats\nSin dispositivos con batería";
         return "BatteryStats\n" + string.Join("\n", withBattery.Select(DeviceLine));
     }

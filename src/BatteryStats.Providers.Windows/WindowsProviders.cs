@@ -8,6 +8,7 @@ public static class WindowsProviders
     public static IReadOnlyList<IBatteryProvider> CreateDefault() =>
     [
         new Logitech.LogitechHidppProvider(),
+        new SinoWealth.SadesProvider(),
         new BleGattProvider(),
         new PnpBatteryProvider(),
         new HidProvider(),

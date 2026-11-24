@@ -40,14 +40,19 @@ Console.WriteLine("  " + new string('-', 120));
 foreach (var d in devices)
 {
     var vidpid = d.VendorId is null ? "-" : $"{d.VendorId:X4}:{d.ProductId:X4}";
-    var batt = d.Battery?.Percent is { } p ? $"{p}%" + (d.Battery.Charging == ChargingState.Charging ? "+" : "") : "n/d";
+    var batt = d.Battery switch
+    {
+        { Percent: { } p } => $"{p}%",
+        { RawLevel: { } n } => $"N{n}",
+        _ => "n/d",
+    } + (d.Battery?.Charging == ChargingState.Charging ? "+" : "");
     var brand = d.Brand.Category switch
     {
         BrandCategory.Known => d.Brand.Brand!.Name,
         BrandCategory.Generic => "Genérico" + (d.Brand.ChipVendor is { } c ? $" ({c})" : ""),
         _ => "No reconocida",
     };
-    Console.WriteLine($"  {d.Kind,-9} {Trunc(d.Name, 34),-34} {d.Transport,-17} {vidpid,-10} {batt,-8} {(d.IsConnected ? "conectado" : "desconect."),-12} {Trunc(brand, 22),-22} {d.Battery?.Source ?? "-"}");
+    Console.WriteLine($"  {d.Kind,-9} {Trunc(d.Name, 34),-34} {d.Transport,-17} {vidpid,-10} {batt,-8} {(d.IsConnected ? "conectado" : "desconect."),-12} {Trunc(brand, 22),-22} {d.Battery?.Source ?? "-"}{(d.Battery is { IsLive: false } b ? $" ({b.Timestamp:HH:mm})" : "")}");
 }
 
 if (showRaw)

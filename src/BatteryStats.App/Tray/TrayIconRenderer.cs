@@ -47,10 +47,12 @@ public static class TrayIconRenderer
             ctx.DrawRectangle(new SolidColorBrush(Background), null, new Rect(0, 0, size, size), size * 0.18, size * 0.18);
 
             // Número: 2 dígitos ocupan casi todo el icono; "100" usa una fuente menor.
-            var text = percent?.ToString(CultureInfo.InvariantCulture) ?? "–";
+            // Nivel crudo (sin equivalencia en %): "N4", para no confundirlo con un 4 %.
+            var text = percent?.ToString(CultureInfo.InvariantCulture)
+                       ?? (battery?.RawLevel is { } raw ? $"N{raw}" : "–");
             var em = text.Length >= 3 ? size * 0.48 : size * 0.66;
             var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Font, em,
-                new SolidColorBrush(percent is null ? Muted : Text));
+                new SolidColorBrush(percent is null && battery?.RawLevel is null ? Muted : Text));
             var barH = Math.Max(2, Math.Round(size * 0.14));
             var textY = (size - barH - ft.Height) / 2 + size * 0.02;
             ctx.DrawText(ft, new Point((size - ft.Width) / 2, textY));
@@ -60,7 +62,12 @@ public static class TrayIconRenderer
             var inset = Math.Round(size * 0.14);
             var full = new Rect(inset, barY, size - inset * 2, barH);
             ctx.DrawRectangle(new SolidColorBrush(Track), null, full, barH / 2, barH / 2);
-            if (percent is { } p && p > 0)
+            if (percent is null && charging)
+            {
+                // Sin %: la barra completa en celeste solo indica que está cargando.
+                ctx.DrawRectangle(new SolidColorBrush(Charging), null, full, barH / 2, barH / 2);
+            }
+            else if (percent is { } p && p > 0)
             {
                 var fill = full.WithWidth(Math.Max(barH, full.Width * p / 100.0));
                 ctx.DrawRectangle(new SolidColorBrush(charging ? Charging : LevelColor(p)), null, fill, barH / 2, barH / 2);
@@ -108,6 +115,7 @@ public static class TrayIconRenderer
             ("100", new BatteryInfo(100, ChargingState.Full, "", now)),
             ("60-cargando", new BatteryInfo(60, ChargingState.Charging, "", now)),
             ("sin-datos", null),
+            ("nivel4-cargando", new BatteryInfo(null, ChargingState.Charging, "", now) { RawLevel = 4, IsLive = false }),
         ];
         foreach (var size in new[] { 16, 20, 24, 32 })
         {

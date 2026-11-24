@@ -14,7 +14,22 @@ public sealed record BatteryInfo(
     int? Percent,
     ChargingState Charging,
     string Source,
-    DateTimeOffset Timestamp);
+    DateTimeOffset Timestamp)
+{
+    /// <summary>
+    /// Nivel crudo del dispositivo cuando no se conoce su equivalencia en % (p. ej. el SADES informa "4").
+    /// Se muestra como "Nivel N", nunca como porcentaje.
+    /// </summary>
+    public int? RawLevel { get; init; }
+
+    /// <summary>
+    /// false si el dato no se lee al escanear sino que es el último recibido (el SADES solo lo envía al pulsar
+    /// la combinación de batería). La interfaz muestra entonces su antigüedad.
+    /// </summary>
+    public bool IsLive { get; init; } = true;
+
+    public bool HasAnyLevel => Percent is not null || RawLevel is not null;
+}
 
 /// <summary>Lo que un proveedor sabe de un dispositivo en un momento dado.</summary>
 public sealed record DeviceSnapshot
@@ -37,6 +52,8 @@ public sealed record DeviceSnapshot
     /// pero apagado; Windows conserva su último % de batería). true si está conectado o no se sabe.
     /// </summary>
     public bool IsConnected { get; init; } = true;
+    /// <summary>Indicación para el usuario cuando falta la batería (p. ej. "Pulsa Fn + … para actualizar").</summary>
+    public string? Hint { get; init; }
     /// <summary>Prioridad del proveedor: mayor gana al fusionar la batería.</summary>
     public int Priority { get; init; }
 }

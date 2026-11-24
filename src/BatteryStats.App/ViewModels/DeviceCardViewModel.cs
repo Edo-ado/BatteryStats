@@ -28,6 +28,7 @@ public sealed partial class DeviceCardViewModel : ObservableObject
     private static readonly IBrush Medium = new SolidColorBrush(Color.Parse("#F5B83D"));
     private static readonly IBrush Low = new SolidColorBrush(Color.Parse("#FF4D5E"));
     private static readonly IBrush None = new SolidColorBrush(Color.Parse("#3A4253"));
+    private static readonly IBrush Neutral = new SolidColorBrush(Color.Parse("#E8EBF1"));
 
     public string Name => device.Name;
 
@@ -58,32 +59,64 @@ public sealed partial class DeviceCardViewModel : ObservableObject
 
     public bool IsGeneric => device.Brand.Category != BrandCategory.Known;
 
-    public bool HasBattery => device.Battery?.Percent is not null;
+    /// <summary>Hay algún dato de nivel: % real o nivel crudo del dispositivo.</summary>
+    public bool HasBattery => device.Battery?.HasAnyLevel == true;
     public bool NoBattery => !HasBattery;
+    /// <summary>La barra solo se dibuja con un % real; un nivel crudo no se convierte en barra.</summary>
+    public bool HasPercent => device.Battery?.Percent is not null;
     public double BatteryValue => device.Battery?.Percent ?? 0;
-    public string BatteryText => device.Battery?.Percent is { } p ? $"{p}%" : "—";
 
-    public string ChargingText => device.Battery?.Charging switch
+    public string BatteryText => device.Battery switch
     {
-        ChargingState.Charging => "Cargando",
-        ChargingState.Full => "Carga completa",
-        ChargingState.Discharging => "En uso",
-        _ => "",
+        { Percent: { } p } => $"{p}%",
+        { RawLevel: { } level } => $"Nivel {level}",
+        _ => "—",
     };
+
+    public string ChargingText
+    {
+        get
+        {
+            var state = device.Battery?.Charging switch
+            {
+                ChargingState.Charging => "Cargando",
+                ChargingState.Full => "Carga completa",
+                ChargingState.Discharging => device.Battery.IsLive ? "En uso" : "Sin cable",
+                _ => "",
+            };
+            // Dato no leído al escanear (último recibido): se indica su antigüedad.
+            if (device.Battery is { IsLive: false } b)
+                state = string.IsNullOrEmpty(state) ? Age(b.Timestamp) : $"{state}  ·  {Age(b.Timestamp)}";
+            return state;
+        }
+    }
 
     public bool IsCharging => device.Battery?.Charging is ChargingState.Charging;
 
-    public IBrush BatteryBrush => device.Battery?.Percent switch
+    public IBrush BatteryBrush => device.Battery switch
     {
-        null => None,
-        >= 50 => High,
-        >= 20 => Medium,
-        _ => Low,
+        { Percent: >= 50 } => High,
+        { Percent: >= 20 } => Medium,
+        { Percent: not null } => Low,
+        { RawLevel: not null } => Neutral,
+        _ => None,
     };
 
-    public string NoBatteryText => device.Transport == Transport.Usb
-        ? "Batería no disponible para este receptor"
-        : "Batería no disponible";
+    public string NoBatteryText => device.Hint
+        ?? (device.Transport == Transport.Usb ? "Batería no disponible para este receptor" : "Batería no disponible");
+
+    /// <summary>Pista bajo un dato no en vivo (p. ej. cómo actualizar el estado del SADES).</summary>
+    public string? HintText => device.Battery is { IsLive: false } ? device.Hint : null;
+    public bool HasHint => HintText is not null;
+
+    public static string Age(DateTimeOffset when)
+    {
+        var ago = DateTimeOffset.Now - when;
+        return ago.TotalMinutes < 1 ? "hace un momento"
+            : ago.TotalHours < 1 ? $"hace {(int)ago.TotalMinutes} min"
+            : ago.TotalDays < 1 ? $"hace {(int)ago.TotalHours} h"
+            : $"hace {(int)ago.TotalDays} d";
+    }
 
     public IReadOnlyList<SoftwareLinkViewModel> Software { get; }
 

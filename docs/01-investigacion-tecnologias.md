@@ -258,3 +258,46 @@ Hipótesis (pendiente de confirmar):
 - Byte 5 (`02`) = modo de conexión (¿2 = 2.4 GHz?).
 - Al conectar el cable, el teclado se presenta como `258A:019D` con su **nombre real, "SADES Skyblade 97"**.
   Ese nombre sirve para identificar la marca. El receptor solo dice "Gaming KB".
+
+**Captura USB del software oficial (USBPcap + tshark, 2026-11-24):**
+- El software "SADES SKYBLADE 97" v2.0 tiene `ShowPower=0` en `Dev\kb\KB.ini`. Se probó una copia con `ShowPower=1`.
+- Por receptor 2.4G (`0150`): el software **no detectó** el teclado y no hubo comandos.
+- Por cable (`019D`, concentrador 2): el software **detectó** el teclado, pero en 45 s no hubo **ningún** intercambio de
+  datos (ni GET_DESCRIPTOR). Se verificó que la captura de ese concentrador sí registra tráfico, generando lecturas
+  propias con `--hid-dump`.
+- Conclusión: el software oficial **no consulta la batería** de este modelo. No hay comando que copiar. La única fuente
+  conocida es la trama `0x13 0A` que el teclado envía al pulsar la combinación de batería.
+
+**Implementado: modo "último estado" (`Providers.Windows/SinoWealth`):**
+- `SinoWealthListener` escucha en segundo plano, **solo lectura**, la colección `FF02:0002` de los receptores conocidos
+  (`258A:0150` → "SADES Skyblade 97"). Valida la trama (`13 0A 01 …`, suma) y guarda el último estado en
+  `%APPDATA%\BatteryStats\sinowealth-status.json`.
+- `SadesProvider` nombra el receptor ("Gaming KB" → "SADES Skyblade 97"), lo marca como teclado y publica
+  `RawLevel` (nunca un %), el estado de carga y la hora (`IsLive = false`). La app se refresca en cuanto llega un estado.
+- Verificado en vivo: al pulsar la combinación llegó `nivel 4, cargando` y la tarjeta lo mostró.
+
+### Dispositivos virtuales
+- G HUB crea "Logitech G HUB Virtual Keyboard" (`046D:C232`, padre `LGHUBDevice\…` bajo `ROOT\SYSTEM`).
+  Regla general: un HID solo se muestra si su padre está en un bus físico (`USB\`, `BTHENUM\`, `BTHLEDEVICE\`, `BTHLE\`).
+
+**Corrección (tercera escucha, 90 s):** la combinación de batería **no** genera la trama (3 pulsaciones sin respuesta).
+La trama `13 0A` llega al **(re)conectarse el teclado al receptor**:
+- al conectar el cable: `… 04 02 00` (todavía "sin cable"), seguida de `13 07 01 00 01 … 1C` (comando 0x07,
+  probable aviso de cambio a modo cable) y de la aparición de `019D`;
+- al volver a 2.4G con el cable puesto: `… 04 02 01` (cargando).
+Consecuencia: el estado de carga guardado puede quedar desfasado (la trama al enchufar aún dice "sin cable").
+El comando `0x07` (byte 4 = 01 ¿modo cable?) podría servir para corregirlo, pero con una sola muestra no se usa todavía.
+
+**Conclusión final para el SADES Skyblade 97 por 2.4G (descartado el modo "último estado"):**
+- El teclado mostraba **6** en sus luces al pulsar la combinación mientras la trama decía `04`: **el byte 4 no es la batería**.
+- La trama `13 0A` solo llega en algunas reconexiones (en una escucha de 60 s no llegó ni al conectar ni al quitar el
+  cable) y su indicador de carga queda desfasado: al quitar el cable no se envía nada.
+- El software oficial tampoco consulta la batería de este modelo.
+- **El teclado no envía su batería al PC por 2.4G.** La app solo le da nombre y marca ("SADES Skyblade 97") e indica
+  que se mire en el propio teclado. Por Bluetooth, la batería sí llega vía la propiedad PnP de Windows.
+- Se eliminó el escuchador en segundo plano. `--hid-dump` sigue disponible para investigar otros modelos.
+
+**SADES K2 por Bluetooth LE — batería directa descartada:** la lectura GATT `0x2A19` devuelve siempre 100 %, mientras
+Windows (propiedad PnP) indicaba 62–63 % y el teclado mostraba 6 (de 10) al pulsar la combinación. Justo después de
+conectarse, Windows tarda en tener su valor y el 100 % se colaba en la app. `BleGattProvider` ya no aporta batería:
+solo identidad (Appearance y PnP ID). La batería de BLE viene únicamente de la propiedad PnP de Windows.

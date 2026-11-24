@@ -59,7 +59,10 @@
                       <TextBlock Grid.Column="1" Text="{Binding ChargingText}" Classes="muted"
                                  HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,6" />
                     </Grid>
-                    <ProgressBar Classes="battery" Value="{Binding BatteryValue}" Foreground="{Binding BatteryBrush}" />
+                    <ProgressBar Classes="battery" IsVisible="{Binding HasPercent}"
+                                 Value="{Binding BatteryValue}" Foreground="{Binding BatteryBrush}" />
+                    <TextBlock IsVisible="{Binding HasHint}" Text="{Binding HintText}" Classes="muted"
+                               FontSize="11" TextWrapping="Wrap" />
                   </StackPanel>
 
                   <TextBlock IsVisible="{Binding NoBattery}" Classes="muted" Margin="0,16,0,0"
