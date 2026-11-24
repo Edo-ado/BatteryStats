@@ -7,6 +7,7 @@ using BatteryStats.App.Settings;
 using BatteryStats.App.Tray;
 using BatteryStats.App.ViewModels;
 using BatteryStats.App.Views;
+using BatteryStats.Core;
 using BatteryStats.Providers.Windows;
 
 namespace BatteryStats.App;
@@ -15,6 +16,9 @@ public partial class App : Application
 {
     private TrayManager? _tray;
     private MainWindow? _window;
+    private FlyoutWindow? _flyout;
+    private DeviceFlyoutWindow? _deviceFlyout;
+    private AlertWindow? _alert;
     private bool _exiting;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -26,7 +30,11 @@ public partial class App : Application
             // La app sigue viva en la bandeja aunque se cierre la ventana.
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-            var vm = new MainViewModel(WindowsProviders.CreateScanner(), new SettingsStore());
+            var settings = new SettingsStore();
+            var startup = new StartupRegistration();
+            startup.RefreshPathIfEnabled(); // si la app cambió de carpeta, el inicio con Windows sigue funcionando
+
+            var vm = new MainViewModel(WindowsProviders.CreateScanner(), settings);
             _window = new MainWindow { DataContext = vm };
             _window.Closing += (_, e) =>
             {
@@ -35,17 +43,73 @@ public partial class App : Application
                 _window.Hide();
             };
 
+            // Panel compacto (clic en la bandeja) y avisos de batería.
+            _flyout = new FlyoutWindow { DataContext = vm };
+            _flyout.OpenMainRequested += ShowWindow;
+            _deviceFlyout = new DeviceFlyoutWindow(vm);
+            _alert = new AlertWindow();
+            _alert.Clicked += ShowWindow;
+
+            var alerts = new BatteryAlertTracker
+            {
+                // Acotado: un valor fuera de rango en settings.json haría que no avisara nunca o siempre.
+                LowThreshold = Math.Clamp(settings.Current.LowBatteryThreshold, 5, 95),
+                NotifyLow = settings.Current.BatteryAlerts,
+                NotifyFull = settings.Current.BatteryAlerts,
+            };
+
             _tray = new TrayManager(this,
+                // Icono de la app → panel completo; icono de un dispositivo → solo ese dispositivo (se actualiza al abrir).
+                onAppIconClick: () => { _deviceFlyout.Hide(); _flyout.Toggle(); },
+                onDeviceIconClick: id => { _flyout.Hide(); _deviceFlyout.Toggle(id); },
                 showWindow: ShowWindow,
                 refresh: () => vm.RefreshCommand.Execute(null),
-                exit: () => Exit(desktop));
-            vm.Changed += () => _tray.Update(vm.LastDevices, vm.PinnedDevices);
+                exit: () => Exit(desktop),
+                toggles:
+                [
+                    new TrayManager.Toggle("Iniciar con Windows", startup.IsEnabled(), on => startup.SetEnabled(on)),
+                    new TrayManager.Toggle("Avisos de batería", settings.Current.BatteryAlerts, on =>
+                    {
+                        settings.Current.BatteryAlerts = on;
+                        settings.Save();
+                        alerts.NotifyLow = alerts.NotifyFull = on;
+                    }),
+                ]);
+
+            vm.Changed += () =>
+            {
+                _tray.Update(vm.LastDevices, vm.PinnedDevices);
+                // Solo hay una ventana de aviso: si llegan varios a la vez, se muestra el más urgente (batería baja).
+                var alert = alerts.Evaluate(vm.LastDevices).OrderBy(a => a.Kind).FirstOrDefault();
+                if (alert is not null) _alert.ShowAlert(alert);
+            };
 
             // Una segunda instancia pide a esta que muestre la ventana.
             SingleInstance.ShowRequested += () => Dispatcher.UIThread.Post(ShowWindow);
 
-            var startHidden = desktop.Args?.Contains("--minimized") == true;
+            var demoDevice = desktop.Args?.Contains("--demo-device-popup") == true;
+            var demoPopups = demoDevice || desktop.Args?.Contains("--demo-popups") == true;
+            var startHidden = demoPopups || desktop.Args?.Contains("--minimized") == true;
             if (!startHidden) _window.Show();
+
+            // Desarrollo: muestra el panel y un aviso de ejemplo tras el primer escaneo, para revisarlos a ojo.
+            if (demoPopups)
+            {
+                void Demo()
+                {
+                    vm.Changed -= Demo;
+                    if (demoDevice)
+                    {
+                        // Como un clic en el icono del primer dispositivo con batería.
+                        var first = vm.Devices.FirstOrDefault(d => d.HasBattery);
+                        if (first is not null) _deviceFlyout.Toggle(first.Id);
+                        return;
+                    }
+                    _flyout.Toggle();
+                    _alert.ShowAlert(new BatteryAlert(BatteryAlertKind.Low, "demo", "Dispositivo de ejemplo", 15));
+                }
+                vm.Changed += Demo;
+            }
 
             vm.Start();
         }
@@ -65,6 +129,9 @@ public partial class App : Application
     {
         _exiting = true;
         _tray?.Dispose();
+        _flyout?.Close();
+        _deviceFlyout?.Close();
+        _alert?.Close();
         _window?.Close();
         desktop.Shutdown();
     }

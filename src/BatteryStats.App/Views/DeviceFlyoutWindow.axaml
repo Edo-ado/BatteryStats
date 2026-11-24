@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:BatteryStats.App.ViewModels"
+        x:Class="BatteryStats.App.Views.DeviceFlyoutWindow"
+        x:DataType="vm:DeviceCardViewModel"
+        Title="BatteryStats"
+        Width="280" SizeToContent="Height"
+        SystemDecorations="None" CanResize="False" ShowInTaskbar="False" Topmost="True"
+        Background="Transparent" TransparencyLevelHint="Transparent">
+
+  <!-- Panel de UN dispositivo: se abre al hacer clic en su icono de la bandeja y se actualiza al abrirse. -->
+  <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+          BorderThickness="1" CornerRadius="10" Padding="16,14">
+    <StackPanel Spacing="0">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="tag" FontSize="10" Text="{Binding KindLabel}" />
+        <TextBlock Grid.Column="1" Classes="muted" FontSize="11" Text="{Binding TransportLabel}" />
+      </Grid>
+
+      <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,6,0,1" />
+      <TextBlock Classes="muted" Text="{Binding BrandLabel}" />
+
+      <StackPanel IsVisible="{Binding HasBattery}" Margin="0,14,0,0" Spacing="8">
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Text="{Binding BatteryText}" FontSize="30" FontWeight="Bold" Foreground="{Binding BatteryBrush}" />
+          <TextBlock Grid.Column="1" Classes="muted" Text="{Binding ChargingText}"
+                     HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+        </Grid>
+        <ProgressBar Classes="battery" IsVisible="{Binding HasPercent}"
+                     Value="{Binding BatteryValue}" Foreground="{Binding BatteryBrush}" />
+      </StackPanel>
+
+      <TextBlock IsVisible="{Binding NoBattery}" Classes="muted" Margin="0,14,0,0"
+                 Text="{Binding NoBatteryText}" TextWrapping="Wrap" />
+
+      <!-- "Actualizando…" mientras se lee; luego la hora de la lectura. Lo controla el código. -->
+      <TextBlock x:Name="StatusText" Classes="muted" FontSize="11" Margin="0,12,0,0" />
+    </StackPanel>
+  </Border>
+</Window>

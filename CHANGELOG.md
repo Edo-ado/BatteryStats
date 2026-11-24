@@ -3,6 +3,21 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [versionado semántico](https://semver.org/lang/es/). Mientras la versión sea 0.x, la app está en desarrollo inicial.
 
+## [0.3.0] - 2026-11-24
+
+### Agregado
+- **Panel compacto** al hacer clic en el icono de la app en la bandeja: batería de cada dispositivo conectado, con
+  accesos a "Abrir BatteryStats" y "Actualizar". Se cierra al hacer clic fuera.
+- **Panel de un dispositivo** al hacer clic en su icono de la bandeja: solo la información de ese dispositivo, sin
+  botones, con una lectura nueva al abrirse ("Actualizando…" → "Actualizado a las HH:mm:ss").
+- **Avisos de batería baja** (por defecto al 20 %) y **carga completa**, en una ventana propia junto a la bandeja que
+  no roba el foco. Avisan una vez por cruce y se pueden desactivar desde el menú de la bandeja.
+- **Iniciar con Windows**: casilla en el menú de la bandeja (solo para el usuario actual, arranca oculta).
+
+### Corregido
+- Las casillas del menú de la bandeja guardan su propio estado (no dependen de cómo el menú nativo marque la casilla).
+- El umbral de batería baja de `settings.json` se acota entre 5 y 95 %.
+
 ## [0.2.0] - 2026-11-24
 
 ### Agregado
@@ -32,5 +47,6 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 - Clasificación de marca conocida o genérica y enlaces al software oficial.
 - Iconos en la bandeja del sistema con el % por dispositivo fijado, cierre a la bandeja e instancia única.
 
+[0.3.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Edo-ado/BatteryStats/compare/fb10ddc...v0.2.0
 [0.1.0]: https://github.com/Edo-ado/BatteryStats/commit/fb10ddc
