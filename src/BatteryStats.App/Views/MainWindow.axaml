@@ -277,6 +277,17 @@
 
           <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,18" />
 
+          <!-- Experimental -->
+          <TextBlock Classes="tag" Text="EXPERIMENTAL" Margin="0,0,0,10" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="muted" FontSize="13" Text="Batería de periféricos Razer" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ExperimentalRazer}" OnContent="" OffContent="" />
+          </Grid>
+          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                     Text="Usa el protocolo documentado por la comunidad (OpenRazer) y no se ha probado con un dispositivo real. Solo consulta la batería y si está cargando; nunca cambia la configuración del periférico. Si lo pruebas, el informe de diagnóstico ayuda a confirmarlo." />
+
+          <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,18" />
+
           <!-- Soporte -->
           <TextBlock Classes="tag" Text="SOPORTE" Margin="0,0,0,10" />
           <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"

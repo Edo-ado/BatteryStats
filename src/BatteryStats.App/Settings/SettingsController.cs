@@ -29,6 +29,7 @@ public sealed class SettingsController(
     public int LowBatteryThreshold => Math.Clamp(store.Current.LowBatteryThreshold, MinThreshold, MaxThreshold);
     public AccentOption Accent => AccentPalette.Find(store.Current.AccentColor);
     public int RefreshIntervalSeconds => NearestInterval(store.Current.RefreshIntervalSeconds);
+    public bool ExperimentalRazer => store.Current.ExperimentalRazer;
 
     /// <summary>Aplica lo guardado al arrancar (acento, avisos, intervalo; corrige la ruta de inicio si la app se movió).</summary>
     public void ApplyStored()
@@ -38,6 +39,15 @@ public sealed class SettingsController(
         alerts.NotifyLow = alerts.NotifyFull = BatteryAlerts;
         alerts.LowThreshold = LowBatteryThreshold;
         applyRefreshInterval(TimeSpan.FromSeconds(RefreshIntervalSeconds));
+        Providers.Windows.Razer.RazerProvider.Enabled = ExperimentalRazer;
+    }
+
+    public void SetExperimentalRazer(bool on)
+    {
+        if (on == ExperimentalRazer) return;
+        store.Current.ExperimentalRazer = on;
+        Providers.Windows.Razer.RazerProvider.Enabled = on;
+        Save();
     }
 
     public void SetStartWithWindows(bool on)

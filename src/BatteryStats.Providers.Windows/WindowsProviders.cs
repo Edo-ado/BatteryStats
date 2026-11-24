@@ -8,6 +8,7 @@ public static class WindowsProviders
     public static IReadOnlyList<IBatteryProvider> CreateDefault() =>
     [
         new Logitech.LogitechHidppProvider(),
+        new Razer.RazerProvider(),   // experimental: no hace nada si RazerProvider.Enabled es false
         new SinoWealth.SadesProvider(),
         new BleGattProvider(),
         new PnpBatteryProvider(),

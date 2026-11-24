@@ -41,8 +41,8 @@ Objetivo: confirmar con **tus dispositivos reales** qué funciona antes de dise�
 Ordenados según los dispositivos que tengas o los más populares:
 - [x] Logitech HID++ 2.0 (receptores Unifying, Bolt y Lightspeed; batería y carga).
 - [x] SADES Skyblade 97 por 2.4G: identificado con nombre y marca. La batería no está disponible: el teclado no la envía al PC (ver doc 01).
-- [ ] Razer (tabla de PIDs y transaction IDs).
-- [ ] Headsets (SteelSeries, HyperX, etc.) a partir de los protocolos de HeadsetControl.
+- [x] Razer EXPERIMENTAL (protocolo de OpenRazer, desactivado por defecto; pendiente de verificar con hardware real).
+- [ ] Headsets (SteelSeries, HyperX, etc.): en espera de hardware para probar (un protocolo por modelo).
 - [ ] Corsair vía iCUE SDK (opcional).
 - [ ] Probar la convivencia con G HUB, Synapse e iCUE abiertos.
 
@@ -63,5 +63,6 @@ Ordenados según los dispositivos que tengas o los más populares:
 
 ## Próximo paso inmediato
 Fases 0–3 y 5 completas (el historial de batería queda opcional); Fase 4 con Logitech y SADES. Siguiente:
-1. Fase 4: proveedores de Razer y headsets (SteelSeries, HyperX).
-2. Opcional: historial de batería y actualizaciones automáticas (si las releases pasan a ser públicas).
+1. Verificar Razer con un dispositivo real y quitarle la etiqueta de experimental.
+2. Headsets cuando haya hardware para probar.
+3. Opcional: historial de batería y actualizaciones automáticas (si las releases pasan a ser públicas).

@@ -301,3 +301,20 @@ El comando `0x07` (byte 4 = 01 ¿modo cable?) podría servir para corregirlo, pe
 Windows (propiedad PnP) indicaba 62–63 % y el teclado mostraba 6 (de 10) al pulsar la combinación. Justo después de
 conectarse, Windows tarda en tener su valor y el 100 % se colaba en la app. `BleGattProvider` ya no aporta batería:
 solo identidad (Appearance y PnP ID). La batería de BLE viene únicamente de la propiedad PnP de Windows.
+
+## 10. Razer (implementado como EXPERIMENTAL, 2026-11-24)
+
+Sin hardware Razer disponible, se implementó el protocolo tal como lo documenta OpenRazer, **desactivado por defecto**
+(Ajustes → Experimental, o `--razer` en el diagnóstico):
+
+- Interfaz de control: la colección HID del VID `1532` con feature report de 91 bytes (ID `0x00` + 90).
+- Trama: `[estado][transaction id][2 B restantes][protocolo][tamaño][clase][comando][80 B args][CRC][reservado]`,
+  CRC = XOR de los bytes 2..87.
+- Solo consultas de **lectura**: clase `0x07`, comando `0x80` (nivel 0–255 → %) y `0x84` (cargando 0/1).
+- Transaction id según la familia de modelos: se prueban `0x1F`, `0x3F` y `0xFF` y se recuerda el que respondió.
+- Estado `0x01` (ocupado) → reintento (5 × 25 ms); cualquier otro distinto de `0x02` → sin batería.
+- Probado solo con un dispositivo simulado (`RazerTests`). **Pendiente:** verificar con un Razer real (el informe de
+  diagnóstico con la opción activada sirve para confirmarlo).
+
+Headsets (SteelSeries, HyperX…): cada modelo tiene su propio protocolo (ver HeadsetControl). Sin hardware para probar
+no se implementan: enviar comandos a ciegas a muchos modelos distintos tiene más riesgo que beneficio.
