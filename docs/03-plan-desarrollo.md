@@ -62,6 +62,7 @@ Ordenados según los dispositivos que tengas o los más populares:
 
 ## Próximo paso inmediato
 Fases 0–3 completas; Fase 4 con Logitech y SADES. Siguiente:
-1. Optimizar HID++: recordar qué índice respondió para no esperar por ranuras vacías en cada escaneo.
-2. Fase 5: pantalla de ajustes (umbral de batería baja, intervalo) e instalador.
-3. Fase 4: proveedores de Razer y headsets (SteelSeries, HyperX).
+1. Fase 5: pantalla de ajustes (umbral de batería baja, intervalo) e instalador.
+2. Fase 4: proveedores de Razer y headsets (SteelSeries, HyperX).
+
+Hecho: HID++ recuerda la ranura de cada dispositivo (de ~2,2 s a ~75 ms por escaneo; `HidppSlotPlanner`).
