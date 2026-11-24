@@ -3,6 +3,25 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [versionado semántico](https://semver.org/lang/es/). Mientras la versión sea 0.x, la app está en desarrollo inicial.
 
+## [0.5.0] - 2026-11-24
+
+### Agregado
+- **Pantalla de ajustes** (botón con icono junto a "Actualizar"): avisos de batería, umbral de batería baja
+  (5–50 %), intervalo de lectura (30 s, 1, 2 o 5 min), iniciar con Windows y color de acento. Todo se aplica al
+  momento y queda sincronizado con el menú de la bandeja.
+- **Exportar informe de diagnóstico** (en Ajustes → Soporte): guarda en `Documentos\BatteryStats` un texto con qué
+  detectó cada fuente, para dar soporte a dispositivos nuevos.
+
+### Cambiado
+- Los controles estándar (interruptores, deslizadores, desplegables) usan el color de acento en vez del azul de Windows.
+- **Menos memoria y CPU** (medido, ver `docs/04-recursos.md`): dibujo por software por defecto (la interfaz se ve
+  igual), la identidad de los dispositivos Bluetooth LE se lee una sola vez y la batería de Windows se pide solo a los
+  nodos Bluetooth. RAM privada: 138 → 38 MB con la ventana abierta y 86 → 29 MB oculta; CPU media −35 %.
+
+### Corregido
+- Abrir otra copia de la app (p. ej. una compilación de prueba) ya no reescribe la ruta de "Iniciar con Windows";
+  solo se corrige si el ejecutable registrado ya no existe.
+
 ## [0.4.1] - 2026-11-24
 
 ### Cambiado
@@ -66,6 +85,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 - Clasificación de marca conocida o genérica y enlaces al software oficial.
 - Iconos en la bandeja del sistema con el % por dispositivo fijado, cierre a la bandeja e instancia única.
 
+[0.5.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Edo-ado/BatteryStats/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.2.0...v0.3.0

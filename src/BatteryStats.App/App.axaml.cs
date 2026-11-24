@@ -32,15 +32,15 @@ public partial class App : Application
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
             var settings = new SettingsStore();
-
-            // Color de acento guardado: se aplica antes de crear las ventanas.
-            var accent = AccentPalette.Find(settings.Current.AccentColor);
-            AccentPalette.Apply(this, accent);
-            TrayIconRenderer.Accent = AccentPalette.Current;
-            var startup = new StartupRegistration();
-            startup.RefreshPathIfEnabled(); // si la app cambió de carpeta, el inicio con Windows sigue funcionando
-
             var vm = new MainViewModel(WindowsProviders.CreateScanner(), settings);
+            var alerts = new BatteryAlertTracker();
+
+            // Punto único de ajustes (pantalla de ajustes y menú de la bandeja). Aplica lo guardado antes de crear
+            // las ventanas: acento, avisos, intervalo y ruta de inicio con Windows.
+            var controller = new SettingsController(this, settings, new StartupRegistration(), alerts, vm.SetRefreshInterval);
+            controller.ApplyStored();
+            vm.Settings = new SettingsViewModel(controller, () => vm.LastResult);
+
             _window = new MainWindow { DataContext = vm };
             _window.Closing += (_, e) =>
             {
@@ -56,13 +56,10 @@ public partial class App : Application
             _alert = new AlertWindow();
             _alert.Clicked += ShowWindow;
 
-            var alerts = new BatteryAlertTracker
-            {
-                // Acotado: un valor fuera de rango en settings.json haría que no avisara nunca o siempre.
-                LowThreshold = Math.Clamp(settings.Current.LowBatteryThreshold, 5, 95),
-                NotifyLow = settings.Current.BatteryAlerts,
-                NotifyFull = settings.Current.BatteryAlerts,
-            };
+            const string StartupHeader = "Iniciar con Windows";
+            const string AlertsHeader = "Avisos de batería";
+            const string AccentHeader = "Color de acento";
+            int AccentIndex() => AccentPalette.Options.ToList().IndexOf(controller.Accent);
 
             _tray = new TrayManager(this,
                 // Icono de la app → panel completo; icono de un dispositivo → solo ese dispositivo (se actualiza al abrir).
@@ -73,29 +70,24 @@ public partial class App : Application
                 exit: () => Exit(desktop),
                 toggles:
                 [
-                    new TrayManager.Toggle("Iniciar con Windows", startup.IsEnabled(), on => startup.SetEnabled(on)),
-                    new TrayManager.Toggle("Avisos de batería", settings.Current.BatteryAlerts, on =>
-                    {
-                        settings.Current.BatteryAlerts = on;
-                        settings.Save();
-                        alerts.NotifyLow = alerts.NotifyFull = on;
-                    }),
+                    new TrayManager.Toggle(StartupHeader, controller.StartWithWindows, controller.SetStartWithWindows),
+                    new TrayManager.Toggle(AlertsHeader, controller.BatteryAlerts, controller.SetBatteryAlerts),
                 ],
                 choices:
                 [
-                    new TrayManager.Choice("Color de acento",
-                        AccentPalette.Options.Select(o => o.Name).ToList(),
-                        AccentPalette.Options.ToList().IndexOf(accent),
-                        i =>
-                        {
-                            var option = AccentPalette.Options[i];
-                            AccentPalette.Apply(this, option);
-                            TrayIconRenderer.Accent = AccentPalette.Current;
-                            _tray?.RefreshAppIcon();
-                            settings.Current.AccentColor = option.Hex;
-                            settings.Save();
-                        }),
+                    new TrayManager.Choice(AccentHeader, AccentPalette.Options.Select(o => o.Name).ToList(), AccentIndex(),
+                        i => controller.SetAccent(AccentPalette.Options[i])),
                 ]);
+
+            // Cualquier cambio de ajustes (desde la pantalla o desde la bandeja) se refleja en los dos sitios.
+            controller.Changed += () =>
+            {
+                _tray.SetToggle(StartupHeader, controller.StartWithWindows);
+                _tray.SetToggle(AlertsHeader, controller.BatteryAlerts);
+                _tray.SetChoice(AccentHeader, AccentIndex());
+                _tray.RefreshAppIcon();
+                vm.Settings.Sync();
+            };
 
             vm.Changed += () =>
             {
@@ -141,6 +133,7 @@ public partial class App : Application
                 AccentPalette.Apply(this, AccentPalette.Options[n]);
                 TrayIconRenderer.Accent = AccentPalette.Current;
             }
+            if (args.Contains("--demo-settings")) vm.OpenSettingsCommand.Execute(null);
             if (args.Contains("--demo-detail"))
             {
                 void Detail()

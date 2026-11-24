@@ -47,8 +47,8 @@ Ordenados según los dispositivos que tengas o los más populares:
 - [ ] Probar la convivencia con G HUB, Synapse e iCUE abiertos.
 
 ## Fase 5 — Pulido y distribución
-- [ ] Ajustes: intervalo de sondeo, umbrales, dispositivos fijados, acento.
-- [ ] Registros de diagnóstico ("exportar informe del dispositivo" para dar soporte a modelos nuevos).
+- [x] Ajustes: intervalo de lectura, umbral de batería baja, avisos, inicio con Windows y acento (sincronizados con la bandeja).
+- [x] Informe de diagnóstico exportable desde Ajustes → Soporte (`Documentos\BatteryStats`).
 - [ ] Instalador (MSIX o Inno Setup / Velopack con auto-actualización).
 - [ ] Historial de batería (gráfico simple) — opcional.
 
@@ -62,7 +62,7 @@ Ordenados según los dispositivos que tengas o los más populares:
 
 ## Próximo paso inmediato
 Fases 0–3 completas; Fase 4 con Logitech y SADES. Siguiente:
-1. Fase 5: pantalla de ajustes (umbral de batería baja, intervalo) e instalador.
+1. Fase 5: instalador (con acceso directo en el menú Inicio y actualizaciones).
 2. Fase 4: proveedores de Razer y headsets (SteelSeries, HyperX).
 
 Hecho: HID++ recuerda la ranura de cada dispositivo (de ~2,2 s a ~75 ms por escaneo; `HidppSlotPlanner`).

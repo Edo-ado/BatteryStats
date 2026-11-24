@@ -15,6 +15,9 @@ public sealed class PnpBatteryProvider : IBatteryProvider
     private const string HardwareIdsKey = "System.Devices.HardwareIds";
     private const string ClassGuidKey = "System.Devices.ClassGuid";
 
+    // AQS: instance id que empieza por "BTH" (BTHENUM\…, BTHLE\…, BTHLEDEVICE\…).
+    private const string BluetoothNodesAqs = "System.Devices.DeviceInstanceId:~<\"BTH\"";
+
     // GUIDs de clase de dispositivo de Windows.
     private static readonly Guid MouseClass = new("4d36e96f-e325-11ce-bfc1-08002be10318");
     private static readonly Guid KeyboardClass = new("4d36e96b-e325-11ce-bfc1-08002be10318");
@@ -28,8 +31,18 @@ public sealed class PnpBatteryProvider : IBatteryProvider
     {
         string[] props = [BatteryKey, IsPresentKey, HardwareIdsKey, ClassGuidKey];
 
-        // Se enumeran los nodos de dispositivo y se filtra en cliente por los que tienen batería.
-        var all = await DeviceInformation.FindAllAsync("", props, DeviceInformationKind.Device).AsTask(ct);
+        // Solo nodos Bluetooth (BTHENUM\… clásico, BTHLE\… LE): son los únicos con esta propiedad de batería.
+        // Enumerar todos los nodos del sistema costaba ~0,6 s por escaneo (docs/04-recursos.md). Si Windows
+        // rechazara el filtro, se vuelve a la enumeración completa para no perder dispositivos.
+        DeviceInformationCollection all;
+        try
+        {
+            all = await DeviceInformation.FindAllAsync(BluetoothNodesAqs, props, DeviceInformationKind.Device).AsTask(ct);
+        }
+        catch (Exception) when (!ct.IsCancellationRequested)
+        {
+            all = await DeviceInformation.FindAllAsync("", props, DeviceInformationKind.Device).AsTask(ct);
+        }
         var connected = await BluetoothConnections.GetConnectedAddressesAsync(ct);
         var now = DateTimeOffset.Now;
         var result = new List<DeviceSnapshot>();

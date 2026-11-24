@@ -1,4 +1,4 @@
-# BatteryStats [![v0.4.1](https://img.shields.io/badge/v0.4.1-00E5A0?style=for-the-badge&labelColor=131720)](https://github.com/Edo-ado/BatteryStats/releases/tag/v0.4.1)
+# BatteryStats [![v0.5.0](https://img.shields.io/badge/v0.5.0-00E5A0?style=for-the-badge&labelColor=131720)](https://github.com/Edo-ado/BatteryStats/releases/tag/v0.5.0)
 
 <!-- Al publicar una versión, actualizar aquí, en Directory.Build.props (<Version>) y en CHANGELOG.md. -->
 
@@ -33,6 +33,7 @@ Requiere el SDK de .NET 9.
 - [01 — Investigación de tecnologías](docs/01-investigacion-tecnologias.md)
 - [02 — Arquitectura de software (opciones)](docs/02-arquitectura.md)
 - [03 — Plan de desarrollo](docs/03-plan-desarrollo.md)
+- [04 — Consumo de recursos](docs/04-recursos.md)
 
 ## Requisitos de producto
 - Interfaz oscura, moderna y con estilo gamer; nítida, sin información de relleno ni emojis.

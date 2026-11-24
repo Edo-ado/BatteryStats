@@ -17,12 +17,23 @@ internal static class Program
         }
 
         if (!SingleInstance.TryAcquire()) return; // ya está abierta: se le pidió mostrar su ventana
-        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnExplicitShutdown);
+        BuildAvaloniaApp(gpuRender: args.Contains("--gpu-render"))
+            .StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnExplicitShutdown);
     }
 
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>()
+    /// <summary>
+    /// Dibujo por software por defecto: la interfaz es estática y se ve igual, pero el contexto de GPU
+    /// (ANGLE/Direct3D) costaba ~95 MB de RAM privada con la ventana abierta y ~53 MB oculta (docs/04-recursos.md).
+    /// </summary>
+    /// <param name="gpuRender">Desarrollo: volver al dibujo por GPU para comparar.</param>
+    public static AppBuilder BuildAvaloniaApp(bool gpuRender = false)
+    {
+        var builder = AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
             .LogToTrace();
+        if (!gpuRender)
+            builder = builder.With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] });
+        return builder;
+    }
 }

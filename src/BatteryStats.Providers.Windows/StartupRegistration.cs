@@ -27,10 +27,28 @@ public sealed class StartupRegistration(string keyPath = StartupRegistration.Run
         else key.DeleteValue(valueName, throwOnMissingValue: false);
     }
 
+    /// <summary>
+    /// Corrige la ruta SOLO si el ejecutable registrado ya no existe (la app se movió o se reinstaló en otra
+    /// carpeta). No la cambia por abrir otra copia de la app (p. ej. una compilación de prueba), que antes
+    /// secuestraba el inicio con Windows hacia esa copia.
+    /// </summary>
     public void RefreshPathIfEnabled()
     {
         using var key = Registry.CurrentUser.OpenSubKey(keyPath, writable: true);
-        if (key?.GetValue(valueName) is string current && current != Command)
+        if (key?.GetValue(valueName) is string current && current != Command && !File.Exists(ExePathOf(current)))
             key.SetValue(valueName, Command, RegistryValueKind.String);
+    }
+
+    /// <summary>"\"C:\ruta\app.exe\" --minimized" → "C:\ruta\app.exe".</summary>
+    public static string ExePathOf(string command)
+    {
+        command = command.Trim();
+        if (command.StartsWith('"'))
+        {
+            var end = command.IndexOf('"', 1);
+            return end > 0 ? command[1..end] : command.Trim('"');
+        }
+        var space = command.IndexOf(' ');
+        return space > 0 ? command[..space] : command;
     }
 }
