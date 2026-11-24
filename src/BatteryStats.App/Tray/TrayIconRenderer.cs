@@ -17,7 +17,8 @@ public static class TrayIconRenderer
     private static readonly Color Background = Color.Parse("#131720");
     private static readonly Color Track = Color.Parse("#2A3140");
     private static readonly Color Text = Color.Parse("#F2F4F8");
-    private static readonly Color Accent = Color.Parse("#00E5A0");
+    /// <summary>Acento del icono de la app (pila); sigue al color de acento elegido.</summary>
+    public static Color Accent { get; set; } = Color.Parse("#00E5A0");
     private static readonly Color High = Color.Parse("#2BD97C");
     private static readonly Color Medium = Color.Parse("#F5B83D");
     private static readonly Color Low = Color.Parse("#FF4D5E");

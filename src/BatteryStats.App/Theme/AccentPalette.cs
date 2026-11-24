@@ -1,0 +1,46 @@
+using Avalonia;
+using Avalonia.Media;
+
+namespace BatteryStats.App.Theme;
+
+public sealed record AccentOption(string Name, string Hex);
+
+/// <summary>
+/// Color de acento configurable. Todos los colores son claros y saturados: se leen bien sobre el fondo oscuro y
+/// admiten texto oscuro encima (botón principal). Se aplica en caliente reemplazando los recursos dinámicos.
+/// </summary>
+public static class AccentPalette
+{
+    public static readonly IReadOnlyList<AccentOption> Options =
+    [
+        new("Verde neón", "#00E5A0"),
+        new("Cian", "#22D3EE"),
+        new("Violeta", "#A78BFA"),
+        new("Ámbar", "#FBBF24"),
+        new("Rosa", "#F472B6"),
+    ];
+
+    public static AccentOption Default => Options[0];
+
+    public static AccentOption Find(string? hex) =>
+        Options.FirstOrDefault(o => string.Equals(o.Hex, hex, StringComparison.OrdinalIgnoreCase)) ?? Default;
+
+    /// <summary>Se dispara tras cambiar el acento (p. ej. para redibujar el icono de la bandeja).</summary>
+    public static event Action<Color>? Changed;
+
+    public static Color Current { get; private set; } = Color.Parse(Default.Hex);
+
+    public static void Apply(Application app, AccentOption option)
+    {
+        var color = Color.Parse(option.Hex);
+        Current = color;
+        app.Resources["AccentBrush"] = new SolidColorBrush(color);
+        app.Resources["AccentHoverBrush"] = new SolidColorBrush(Lighten(color, 0.2));
+        Changed?.Invoke(color);
+    }
+
+    private static Color Lighten(Color c, double amount) => Color.FromRgb(
+        (byte)(c.R + (255 - c.R) * amount),
+        (byte)(c.G + (255 - c.G) * amount),
+        (byte)(c.B + (255 - c.B) * amount));
+}

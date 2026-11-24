@@ -3,6 +3,17 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [versionado semántico](https://semver.org/lang/es/). Mientras la versión sea 0.x, la app está en desarrollo inicial.
 
+## [0.4.0] - 2026-11-24
+
+### Agregado
+- **Iconos lineales por tipo** de dispositivo (mouse, teclado, auriculares, parlante, control, otro) en las tarjetas,
+  los paneles de la bandeja y la ficha, en el color de acento. Sin emojis.
+- **Color de acento configurable** desde el menú de la bandeja ("Color de acento": verde neón, cian, violeta, ámbar,
+  rosa). Se aplica al instante (también al icono de la app) y se guarda.
+- **Ficha de detalle** al hacer clic en una tarjeta: tipo, conexión, marca y cómo se identificó, VID:PID, dirección
+  Bluetooth, estado de carga, fuente de la batería, última lectura, qué fuentes lo detectaron y software oficial.
+  Se actualiza con cada escaneo y avisa si el dispositivo se desconecta.
+
 ## [0.3.0] - 2026-11-24
 
 ### Agregado
@@ -47,6 +58,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 - Clasificación de marca conocida o genérica y enlaces al software oficial.
 - Iconos en la bandeja del sistema con el % por dispositivo fijado, cierre a la bandeja e instancia única.
 
+[0.4.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Edo-ado/BatteryStats/compare/fb10ddc...v0.2.0
 [0.1.0]: https://github.com/Edo-ado/BatteryStats/commit/fb10ddc

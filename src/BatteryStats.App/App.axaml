@@ -11,7 +11,9 @@
     <SolidColorBrush x:Key="BorderBrush" Color="#222936" />
     <SolidColorBrush x:Key="TextBrush" Color="#E8EBF1" />
     <SolidColorBrush x:Key="MutedBrush" Color="#7D879A" />
+    <!-- Acento: se reemplaza en caliente desde AccentPalette (por eso se usa como DynamicResource). -->
     <SolidColorBrush x:Key="AccentBrush" Color="#00E5A0" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#33EDB6" />
     <SolidColorBrush x:Key="TrackBrush" Color="#1F2531" />
   </Application.Resources>
 
@@ -54,11 +56,19 @@
       <Setter Property="Maximum" Value="100" />
     </Style>
 
+    <!-- Icono lineal de tipo de dispositivo: trazo redondeado en el color de acento. -->
+    <Style Selector="Path.icon">
+      <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="StrokeThickness" Value="1.75" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+
     <Style Selector="Button.link">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Padding" Value="10,5" />
       <Setter Property="CornerRadius" Value="6" />
@@ -66,14 +76,14 @@
     </Style>
 
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
       <Setter Property="Foreground" Value="#06110C" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding" Value="16,7" />
       <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#33EDB6" />
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
       <Setter Property="Foreground" Value="#06110C" />
     </Style>
   </Application.Styles>

@@ -15,6 +15,9 @@ public sealed class AppSettings
 
     /// <summary>Porcentaje a partir del cual se avisa de batería baja.</summary>
     public int LowBatteryThreshold { get; set; } = 20;
+
+    /// <summary>Color de acento (hex de AccentPalette).</summary>
+    public string AccentColor { get; set; } = "#00E5A0";
 }
 
 /// <summary>Ajustes en %APPDATA%\BatteryStats\settings.json.</summary>
