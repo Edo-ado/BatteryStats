@@ -123,11 +123,15 @@ public sealed class TrayManager : IDisposable
 
     private static NativeMenuItem CheckItem(Toggle t)
     {
-        var item = new NativeMenuItem(t.Header) { ToggleType = NativeMenuItemToggleType.CheckBox, IsChecked = t.IsChecked };
+        // El estado vive aquí y no en item.IsChecked: así no importa si el menú nativo ya invirtió la casilla por
+        // su cuenta antes de Click (si se leyera item.IsChecked, se invertiría dos veces).
+        var state = t.IsChecked;
+        var item = new NativeMenuItem(t.Header) { ToggleType = NativeMenuItemToggleType.CheckBox, IsChecked = state };
         item.Click += (_, _) =>
         {
-            item.IsChecked = !item.IsChecked;
-            t.OnChanged(item.IsChecked);
+            state = !state;
+            item.IsChecked = state;
+            t.OnChanged(state);
         };
         return item;
     }

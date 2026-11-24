@@ -31,6 +31,7 @@ public partial class FlyoutWindow : Window
         }
 
         Opacity = 0;   // se muestra invisible para medirlo y colocarlo sin parpadeo
+        TrayPopupPlacement.MoveToCursorScreen(this); // crear en el monitor correcto (escala)
         Show();
         Dispatcher.UIThread.Post(() =>
         {

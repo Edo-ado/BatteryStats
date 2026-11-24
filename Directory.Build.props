@@ -6,7 +6,7 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
 
     <!-- Versionado semántico (MAJOR.MINOR.PATCH). Ver CHANGELOG.md. -->
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Product>BatteryStats</Product>
   </PropertyGroup>
 </Project>

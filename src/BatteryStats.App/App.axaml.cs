@@ -52,7 +52,8 @@ public partial class App : Application
 
             var alerts = new BatteryAlertTracker
             {
-                LowThreshold = settings.Current.LowBatteryThreshold,
+                // Acotado: un valor fuera de rango en settings.json haría que no avisara nunca o siempre.
+                LowThreshold = Math.Clamp(settings.Current.LowBatteryThreshold, 5, 95),
                 NotifyLow = settings.Current.BatteryAlerts,
                 NotifyFull = settings.Current.BatteryAlerts,
             };

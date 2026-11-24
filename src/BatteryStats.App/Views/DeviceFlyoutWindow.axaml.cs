@@ -40,6 +40,7 @@ public partial class DeviceFlyoutWindow : Window
         Bind(markUpdating: true);
 
         Opacity = 0;
+        TrayPopupPlacement.MoveToCursorScreen(this); // crear en el monitor correcto (escala)
         Show();
         Dispatcher.UIThread.Post(() =>
         {

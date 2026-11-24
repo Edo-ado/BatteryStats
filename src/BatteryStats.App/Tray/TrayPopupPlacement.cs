@@ -32,6 +32,19 @@ public static class TrayPopupPlacement
         window.Position = new PixelPoint(x, y);
     }
 
+    /// <summary>
+    /// Antes de mostrar la ventana: la lleva al monitor del cursor, para que se cree con la escala (DPI) de ese
+    /// monitor. Si se mostrara en otro monitor y luego se moviera, el contenido podría quedar recortado.
+    /// </summary>
+    public static void MoveToCursorScreen(Window window)
+    {
+        var cursor = GetCursor();
+        var screen = window.Screens.ScreenFromPoint(cursor) ?? window.Screens.Primary;
+        if (screen is null) return;
+        var wa = screen.WorkingArea;
+        window.Position = new PixelPoint(wa.X + wa.Width / 2, wa.Y + wa.Height / 2);
+    }
+
     private static PixelPoint GetCursor() =>
         GetCursorPos(out var p) ? new PixelPoint(p.X, p.Y) : new PixelPoint(0, 0);
 
