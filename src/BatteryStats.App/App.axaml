@@ -14,6 +14,7 @@
     <!-- Acento: se reemplaza en caliente desde AccentPalette (por eso se usa como DynamicResource). -->
     <SolidColorBrush x:Key="AccentBrush" Color="#00E5A0" />
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#33EDB6" />
+    <SolidColorBrush x:Key="ChartLineBrush" Color="#01A975" />
     <SolidColorBrush x:Key="TrackBrush" Color="#1F2531" />
   </Application.Resources>
 
@@ -84,6 +85,21 @@
     <Style Selector="Button.swatch.selected">
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
       <Setter Property="BorderThickness" Value="2" />
+    </Style>
+
+    <!-- Selector de rango del historial (24 h / 7 días). -->
+    <Style Selector="Button.range">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Padding" Value="10,3" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Button.range.selected">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     </Style>
 
     <Style Selector="Button.link">

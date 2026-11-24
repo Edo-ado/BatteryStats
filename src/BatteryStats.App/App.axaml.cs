@@ -32,7 +32,15 @@ public partial class App : Application
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
             var settings = new SettingsStore();
-            var vm = new MainViewModel(WindowsProviders.CreateScanner(), settings);
+            // Historial de batería local (%APPDATA%\BatteryStats\history); se recortan las muestras de más de 30 días.
+            // Desarrollo (--demo-history): carpeta temporal con datos de ejemplo; nunca toca el historial real.
+            var demoHistory = desktop.Args?.Contains("--demo-history") == true;
+            var historyDir = demoHistory
+                ? Path.Combine(Path.GetTempPath(), "BatteryStats-demo-history")
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BatteryStats", "history");
+            var history = new BatteryHistoryStore(historyDir);
+            if (!demoHistory) _ = Task.Run(() => history.Prune(DateTimeOffset.Now));
+            var vm = new MainViewModel(WindowsProviders.CreateScanner(), settings, history);
             var alerts = new BatteryAlertTracker();
 
             // Punto único de ajustes (pantalla de ajustes y menú de la bandeja). Aplica lo guardado antes de crear
@@ -134,6 +142,29 @@ public partial class App : Application
                 TrayIconRenderer.Accent = AccentPalette.Current;
             }
             if (args.Contains("--demo-settings")) vm.OpenSettingsCommand.Execute(null);
+            if (demoHistory)
+            {
+                // 24 h de ejemplo para el primer dispositivo con %: descarga, un hueco (app cerrada) y una carga.
+                void Seed()
+                {
+                    vm.Changed -= Seed;
+                    var first = vm.Devices.FirstOrDefault(d => d.HasPercent);
+                    if (first is null) return;
+                    if (Directory.Exists(historyDir)) Directory.Delete(historyDir, true);
+                    var now = DateTimeOffset.Now;
+                    var pct = 95;
+                    for (var t = now.AddHours(-23); t < now.AddMinutes(-2); t = t.AddMinutes(15))
+                    {
+                        var hoursAgo = (now - t).TotalHours;
+                        if (hoursAgo is < 14 and > 11) continue;                     // hueco: sin datos
+                        var charging = hoursAgo is < 5 and > 3;
+                        pct = Math.Clamp(charging ? pct + 9 : pct - 1, 5, 100);
+                        history.Append(first.Id, new HistorySample(t, pct, charging));
+                    }
+                    vm.OpenDetailCommand.Execute(first);
+                }
+                vm.Changed += Seed;
+            }
             if (args.Contains("--demo-detail"))
             {
                 void Detail()

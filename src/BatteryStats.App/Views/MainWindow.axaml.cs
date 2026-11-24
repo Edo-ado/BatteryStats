@@ -11,11 +11,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        // La pantalla de ajustes se abre siempre desde arriba (si no, conserva el desplazamiento anterior).
-        SettingsScroll.PropertyChanged += (_, e) =>
-        {
-            if (e.Property == IsVisibleProperty && SettingsScroll.IsVisible) SettingsScroll.ScrollToHome();
-        };
+        // Ajustes y ficha se abren siempre desde arriba (si no, conservan el desplazamiento anterior).
+        foreach (var scroll in new[] { SettingsScroll, DetailScroll })
+            scroll.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == IsVisibleProperty && scroll.IsVisible) scroll.ScrollToHome();
+            };
     }
 
     /// <summary>Clic en una tarjeta: abre su ficha, salvo que el clic sea en la casilla o en un botón de la tarjeta.</summary>

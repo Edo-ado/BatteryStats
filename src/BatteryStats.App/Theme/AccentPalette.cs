@@ -3,7 +3,9 @@ using Avalonia.Media;
 
 namespace BatteryStats.App.Theme;
 
-public sealed record AccentOption(string Name, string Hex);
+/// <param name="ChartHex">El mismo tono con luminosidad apta para marcas de gráfico sobre fondo oscuro
+/// (OKLCH L 0,65; validado con el validador de paletas: banda, croma y contraste ≥ 3:1).</param>
+public sealed record AccentOption(string Name, string Hex, string ChartHex);
 
 /// <summary>
 /// Color de acento configurable. Todos los colores son claros y saturados: se leen bien sobre el fondo oscuro y
@@ -13,11 +15,11 @@ public static class AccentPalette
 {
     public static readonly IReadOnlyList<AccentOption> Options =
     [
-        new("Verde neón", "#00E5A0"),
-        new("Cian", "#22D3EE"),
-        new("Violeta", "#A78BFA"),
-        new("Ámbar", "#FBBF24"),
-        new("Rosa", "#F472B6"),
+        new("Verde neón", "#00E5A0", "#01A975"),
+        new("Cian", "#22D3EE", "#09A1B6"),
+        new("Violeta", "#A78BFA", "#9579E6"),
+        new("Ámbar", "#FBBF24", "#B58704"),
+        new("Rosa", "#F472B6", "#DA5A9E"),
     ];
 
     public static AccentOption Default => Options[0];
@@ -36,6 +38,7 @@ public static class AccentPalette
         Current = color;
         app.Resources["AccentBrush"] = new SolidColorBrush(color);
         app.Resources["AccentHoverBrush"] = new SolidColorBrush(Lighten(color, 0.2));
+        app.Resources["ChartLineBrush"] = new SolidColorBrush(Color.Parse(option.ChartHex));
 
         // Controles estándar de Fluent (interruptores, deslizadores, casillas, desplegables): el mismo acento en vez
         // del azul de Windows. Fluent deriva sus pinceles de estas claves.

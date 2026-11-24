@@ -24,6 +24,7 @@ emparejados pero apagados. Intervalo de lectura: **30 s**.
 | Publicación sin indicar plataforma | 148,8 MB | Incluye librerías nativas de Linux, macOS, ARM y x86 que no se usan: **no distribuir así** |
 | Carpeta `bin\Debug` de desarrollo | 148,8 MB | Mismo motivo |
 | Datos del usuario (`%APPDATA%\BatteryStats`) | **< 1 KB** | `settings.json` |
+| Historial de batería (`%APPDATA%\BatteryStats\history`) | ~0,5–2 KB por dispositivo y día | Solo al cambiar el % o la carga, o cada 15 min; 30 días máximo |
 | Informes de diagnóstico (`Documentos\BatteryStats`) | ~2–5 KB cada uno | Solo si se exportan |
 
 Desglose de los 50,1 MB:
