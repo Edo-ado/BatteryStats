@@ -20,7 +20,11 @@ public sealed class HidProvider : IBatteryProvider
     public string Name => "HID";
     public int Priority => 1;
 
-    public Task<IReadOnlyList<DeviceSnapshot>> ScanAsync(CancellationToken ct = default)
+    /// <summary>ContainerId que Windows asigna al propio PC: todo lo que cuelga de él es hardware interno.</summary>
+    private static readonly Guid ThisComputerContainer = new("00000000-0000-0000-ffff-ffffffffffff");
+    private const string ContainerIdKey = "System.Devices.ContainerId";
+
+    public async Task<IReadOnlyList<DeviceSnapshot>> ScanAsync(CancellationToken ct = default)
     {
         var groups = new Dictionary<string, Acc>();
 
@@ -38,12 +42,19 @@ public sealed class HidProvider : IBatteryProvider
             if (!groups.TryGetValue(key, out var acc))
                 groups[key] = acc = new Acc(key, vid, pid, transport, parsed.BluetoothAddress);
 
+            acc.Path ??= dev.DevicePath;
             acc.Product ??= TryGet(dev.GetProductName);
             acc.Manufacturer ??= TryGet(dev.GetManufacturer);
             foreach (var usage in TryGetUsages(dev)) acc.Usages.Add(usage);
         }
 
-        IReadOnlyList<DeviceSnapshot> list = groups.Values.Select(a => new DeviceSnapshot
+        // Teclado/touchpad del portátil conectados por USB interno (p. ej. "USB-HID Keyboard" 0414:8105 de
+        // un GIGABYTE X15): no son periféricos. Se reconocen por el ContainerId del propio PC.
+        var external = new List<Acc>();
+        foreach (var a in groups.Values)
+            if (!await IsInsideThisComputerAsync(a.Path, ct)) external.Add(a);
+
+        return external.Select(a => new DeviceSnapshot
         {
             Key = a.Key,
             Name = a.Product ?? $"HID {a.Vid:X4}:{a.Pid:X4}",
@@ -57,8 +68,22 @@ public sealed class HidProvider : IBatteryProvider
             Manufacturer = a.Manufacturer,
             BluetoothAddress = a.Address,
         }).ToList();
+    }
 
-        return Task.FromResult(list);
+    private static async Task<bool> IsInsideThisComputerAsync(string? path, CancellationToken ct)
+    {
+        if (path is null) return false;
+        try
+        {
+            var di = await global::Windows.Devices.Enumeration.DeviceInformation
+                .CreateFromIdAsync(path, [ContainerIdKey], global::Windows.Devices.Enumeration.DeviceInformationKind.DeviceInterface)
+                .AsTask(ct);
+            return di.Properties.TryGetValue(ContainerIdKey, out var c) && c is Guid g && g == ThisComputerContainer;
+        }
+        catch (Exception) when (!ct.IsCancellationRequested)
+        {
+            return false; // ante la duda, se muestra
+        }
     }
 
     /// <summary>Usages de nivel superior (página &lt;&lt; 16 | usage), útiles también para diagnóstico.</summary>
@@ -106,6 +131,7 @@ public sealed class HidProvider : IBatteryProvider
         public ushort Pid { get; } = pid;
         public Transport Transport { get; } = transport;
         public string? Address { get; } = address;
+        public string? Path { get; set; }
         public string? Product { get; set; }
         public string? Manufacturer { get; set; }
         public HashSet<uint> Usages { get; } = [];

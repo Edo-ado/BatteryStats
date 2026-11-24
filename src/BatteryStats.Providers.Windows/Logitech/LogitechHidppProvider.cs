@@ -41,6 +41,7 @@ public sealed class LogitechHidppProvider : IBatteryProvider
 
             // Por USB puede ser un receptor (1..6) o un dispositivo por cable (0xFF). Por Bluetooth siempre 0xFF.
             byte[] indices = transport == Transport.Usb ? [0xFF, 1, 2, 3, 4, 5, 6] : [0xFF];
+            var found = 0;
 
             foreach (var idx in indices)
             {
@@ -70,6 +71,25 @@ public sealed class LogitechHidppProvider : IBatteryProvider
                     Manufacturer = "Logitech",
                     BluetoothAddress = parsed.BluetoothAddress,
                     Battery = battery,
+                });
+                found++;
+            }
+
+            // Receptor enchufado pero sin ningún dispositivo encendido: se marca como no conectado para
+            // que la entrada HID "USB Receiver" no aparezca como si fuera un mouse activo.
+            if (found == 0 && transport == Transport.Usb)
+            {
+                result.Add(new DeviceSnapshot
+                {
+                    Key = $"{baseKey}:sin-dispositivo",
+                    Name = "Receptor Logitech",
+                    ProviderName = Name,
+                    Priority = Priority,
+                    Transport = transport,
+                    VendorId = (ushort)dev.VendorID,
+                    VendorIdSource = VendorIdSource.Usb,
+                    ProductId = (ushort)dev.ProductID,
+                    IsConnected = false,
                 });
             }
         }

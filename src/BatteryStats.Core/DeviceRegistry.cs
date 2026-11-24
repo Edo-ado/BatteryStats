@@ -12,7 +12,11 @@ public sealed record MergedDevice(
     string? Manufacturer,
     BatteryInfo? Battery,
     BrandMatch Brand,
-    IReadOnlyList<DeviceSnapshot> Sources);
+    IReadOnlyList<DeviceSnapshot> Sources)
+{
+    /// <summary>Conectado salvo que alguna fuente sepa que no lo está.</summary>
+    public bool IsConnected => Sources.All(s => s.IsConnected);
+}
 
 /// <summary>
 /// Fusiona los snapshots de varios proveedores en dispositivos únicos.

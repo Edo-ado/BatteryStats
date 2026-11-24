@@ -215,3 +215,46 @@ Lo que se aprendió:
 - Nombre y tipo salen de la feature `0x0005`. El receptor (tipo 7) se ignora como dispositivo.
 - Las respuestas se filtran por *software ID* para no mezclarlas con las de G HUB u Options+.
 - El escaneo tarda ~2 s con un receptor Lightspeed (la mayoría es la espera por ranuras vacías). Es aceptable con sondeo cada 60 s.
+
+### SADES K2 por receptor 2.4G (`258A:0150`, chip SINOWEALTH) — 2026-11-24
+Inspección de solo lectura (`--hid-dump 258A:0150 --feature --listen 12`):
+- El receptor solo se identifica como "Gaming KB" / "SINOWEALTH": **no hay forma estándar de saber que es SADES**.
+- Colecciones de fabricante: `FF02:0002` (entrada y salida, reporte `0x13` de 20 B, probable canal de comandos),
+  `FF02:0001` (entrada, reporte `0x03` de 4 B, posible canal de eventos), y tres *feature reports*
+  (`0x05` → `4C 00 54 00 48 00`, `0x0A` → `06 A0 00 8D 30 E0 4C 00`, `0x06` de 1032 B, que da error al leerlo).
+- En 12 s no llegó ningún reporte espontáneo. La batería probablemente requiere un comando propietario por `0x13`.
+  **No se envían comandos a ciegas**: el siguiente paso es escuchar el canal de eventos mientras se conecta o
+  desconecta el cable de carga, o capturar con USBPcap lo que hace el software oficial de SADES.
+- El mismo teclado por Bluetooth se presenta como `046D:B35A` (VID de Logitech copiado); por eso la marca usa el nombre.
+
+### Hardware interno
+- El teclado del portátil (`0414:8105`, "USB-HID Keyboard", GIGABYTE X15) va por USB interno. Todo dispositivo con
+  ContainerId `00000000-0000-0000-ffff-ffffffffffff` (el propio PC) se excluye.
+
+**Prueba de escucha (120 s, cable de carga conectado/desconectado y combinación de teclas):**
+- Solo llegaron 2 reportes idénticos a los ~93 s, por el canal de comandos (`col01`, reporte `0x13`):
+  `13 0A 01 00 04 02 01 00 … 00 25`.
+- El último byte es una **suma de verificación**: `0x13+0x0A+0x01+0x00+0x04+0x02+0x01 = 0x25`.
+  Formato probable de trama: `[0x13, comando, datos…, checksum = suma de bytes & 0xFF]`.
+- Los datos `01 00 04 02 01` no se parecen a un porcentaje. Parece un evento de estado (modo, capa Fn…).
+- Conclusión: el receptor **no envía la batería por sí solo**. Para leerla hay que conocer el comando que usa
+  el software oficial (captura con USBPcap).
+
+**Segunda escucha (90 s), pulsando la combinación de batería con y sin cable:**
+
+| t | Evento | Trama `0x13` |
+|---|---|---|
+| 70,4 s | combinación | `13 0A 01 00 04 02 00 … 24` |
+| 72,3 s | **aparece `258A:019D` "SADES Skyblade 97"** (el teclado por cable USB) | — |
+| 82,4 s | desaparece `258A:019D` | — |
+| 84,8 s / 85,7 s | combinación | `13 0A 01 00 04 02 01 … 25` |
+| (1ª prueba, 93 s, con cable) | combinación | `13 0A 01 00 04 02 01 … 25` |
+
+Hipótesis (pendiente de confirmar):
+- Byte 6 (`00`/`01`) = **cargando**. **Confirmado:** a los 85 s el cable seguía conectado → `01`; a los 70 s, sin cable → `00`.
+  `019D` desaparece a los 82 s con el cable aún puesto: el teclado se presenta un momento por cable y luego sigue en 2.4G mientras carga.
+- Byte 4 (`04`) = **nivel de batería en escalones** (sin confirmar). No cambió en ninguna muestra; hace falta probar con la batería más baja.
+- El teclado solo envía esta trama al pulsar la combinación. Para leerla sin intervención hay que descubrir el comando que la pide.
+- Byte 5 (`02`) = modo de conexión (¿2 = 2.4 GHz?).
+- Al conectar el cable, el teclado se presenta como `258A:019D` con su **nombre real, "SADES Skyblade 97"**.
+  Ese nombre sirve para identificar la marca. El receptor solo dice "Gaming KB".

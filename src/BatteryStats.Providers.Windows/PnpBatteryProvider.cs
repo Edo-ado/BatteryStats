@@ -30,6 +30,7 @@ public sealed class PnpBatteryProvider : IBatteryProvider
 
         // Se enumeran los nodos de dispositivo y se filtra en cliente por los que tienen batería.
         var all = await DeviceInformation.FindAllAsync("", props, DeviceInformationKind.Device).AsTask(ct);
+        var connected = await BluetoothConnections.GetConnectedAddressesAsync(ct);
         var now = DateTimeOffset.Now;
         var result = new List<DeviceSnapshot>();
 
@@ -54,6 +55,8 @@ public sealed class PnpBatteryProvider : IBatteryProvider
                 VendorIdSource = parsed.Source,
                 ProductId = parsed.ProductId,
                 BluetoothAddress = parsed.BluetoothAddress,
+                // Emparejado pero apagado: Windows sigue guardando su último % de batería.
+                IsConnected = connected is null || parsed.BluetoothAddress is null || connected.Contains(parsed.BluetoothAddress),
                 // DEVPKEY_Device_Manufacturer es el autor del driver ("Microsoft"), no la marca: se ignora.
                 Battery = new BatteryInfo(Math.Clamp(Convert.ToInt32(raw), 0, 100), ChargingState.Unknown, Name, now),
             });

@@ -9,7 +9,7 @@ namespace BatteryStats.Providers.Windows;
 /// <summary>
 /// Lee el Battery Service estándar (0x180F / 0x2A19) de los dispositivos BLE emparejados y conectados,
 /// y el PnP ID (0x2A50) del Device Information Service para identificar la marca.
-/// Más prioritario que la propiedad PnP porque el valor se lee directamente del dispositivo.
+/// Es respaldo de la propiedad PnP: aporta datos cuando Windows no guarda la batería, y el PnP ID para la marca.
 /// </summary>
 public sealed class BleGattProvider : IBatteryProvider
 {
@@ -18,12 +18,15 @@ public sealed class BleGattProvider : IBatteryProvider
     private static readonly TimeSpan PerDeviceTimeout = TimeSpan.FromSeconds(5);
 
     public string Name => "BLE GATT (Battery Service)";
-    public int Priority => 20;
+    // Por debajo de PnP (10): en la práctica el % que guarda Windows es el que ve el usuario en Configuración,
+    // y algunos periféricos baratos responden siempre 100 % a la lectura directa (visto con el SADES K2).
+    public int Priority => 5;
 
     public async Task<IReadOnlyList<DeviceSnapshot>> ScanAsync(CancellationToken ct = default)
     {
-        var selector = BluetoothLEDevice.GetDeviceSelectorFromPairingState(true);
-        var paired = await DeviceInformation.FindAllAsync(selector).AsTask(ct);
+        // Solo los BLE conectados ahora; el selector es de "association endpoints" y requiere ese tipo.
+        var selector = BluetoothLEDevice.GetDeviceSelectorFromConnectionStatus(BluetoothConnectionStatus.Connected);
+        var paired = await DeviceInformation.FindAllAsync(selector, [], DeviceInformationKind.AssociationEndpoint).AsTask(ct);
         var result = new List<DeviceSnapshot>();
 
         foreach (var di in paired)

@@ -99,22 +99,34 @@ public sealed class BrandCatalog
 /// <summary>
 /// Decide si un dispositivo es de marca conocida o genérico. Orden de confianza:
 /// 1) VID USB de marca  2) Company ID de Bluetooth SIG  3) nombre/fabricante  4) VID de fabricante de chips → genérico.
+/// Excepción: si el nombre indica OTRA marca, gana el nombre. Muchos periféricos baratos copian el VID de
+/// Logitech (p. ej. el teclado BLE "SADES K2" se presenta como 046D:B35A) para que el sistema los acepte.
 /// </summary>
 public sealed class BrandClassifier(BrandCatalog catalog)
 {
     public BrandMatch Classify(DeviceSnapshot d)
     {
+        var byName = catalog.FindByName(d.Name, d.Manufacturer);
+
         if (d.VendorId is { } vid)
         {
-            if (d.VendorIdSource is VendorIdSource.Usb or VendorIdSource.Unknown && catalog.FindByUsbVid(vid) is { } byVid)
-                return new BrandMatch(BrandCategory.Known, byVid, $"VID USB {vid:X4}");
+            var (byId, how) = d.VendorIdSource switch
+            {
+                VendorIdSource.BluetoothSig => (catalog.FindByBtCompany(vid), $"Bluetooth SIG company ID {vid:X4}"),
+                _ => (catalog.FindByUsbVid(vid), $"VID USB {vid:X4}"),
+            };
 
-            if (d.VendorIdSource == VendorIdSource.BluetoothSig && catalog.FindByBtCompany(vid) is { } byCompany)
-                return new BrandMatch(BrandCategory.Known, byCompany, $"Bluetooth SIG company ID {vid:X4}");
+            if (byId is not null)
+            {
+                if (byName is not null && byName.Id != byId.Id)
+                    return new BrandMatch(BrandCategory.Known, byName,
+                        $"Nombre (el {how} es de {byId.Name}: probablemente copiado)");
+                return new BrandMatch(BrandCategory.Known, byId, how);
+            }
         }
 
         // El nombre va antes que el VID de chip: hay marcas reales (Glorious, Redragon...) sobre VIDs de Sino Wealth, etc.
-        if (catalog.FindByName(d.Name, d.Manufacturer) is { } byName)
+        if (byName is not null)
             return new BrandMatch(BrandCategory.Known, byName, "Nombre / fabricante");
 
         if (d.VendorId is { } v2)

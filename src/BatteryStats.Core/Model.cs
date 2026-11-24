@@ -32,6 +32,11 @@ public sealed record DeviceSnapshot
     /// <summary>Dirección Bluetooth (12 hex, mayúsculas) si se conoce. Sirve para fusionar.</summary>
     public string? BluetoothAddress { get; init; }
     public BatteryInfo? Battery { get; init; }
+    /// <summary>
+    /// false si la fuente sabe que el dispositivo no está conectado ahora (p. ej. emparejado por Bluetooth
+    /// pero apagado; Windows conserva su último % de batería). true si está conectado o no se sabe.
+    /// </summary>
+    public bool IsConnected { get; init; } = true;
     /// <summary>Prioridad del proveedor: mayor gana al fusionar la batería.</summary>
     public int Priority { get; init; }
 }

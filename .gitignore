@@ -3,3 +3,8 @@ obj/
 .vs/
 *.user
 TestResults/
+
+# Capturas USB: pueden contener pulsaciones de teclado. Nunca subirlas.
+captures/
+*.pcap
+*.pcapng

@@ -61,7 +61,7 @@
     { "id": "google", "name": "Google", "usbVids": ["18D1"], "btCompanyIds": ["00E0"], "namePatterns": ["pixel buds"], "software": [] },
     { "id": "glorious", "name": "Glorious", "usbVids": [], "btCompanyIds": [], "namePatterns": ["glorious", "model o", "model d", "gmmk"], "software": [ { "name": "Glorious Core", "url": "https://www.gloriousgaming.com/pages/glorious-core" } ] },
     { "id": "xiaomi", "name": "Xiaomi / Redmi", "usbVids": ["2717"], "btCompanyIds": ["038F"], "namePatterns": ["xiaomi", "redmi"], "software": [] },
-    { "id": "sades", "name": "SADES", "usbVids": [], "btCompanyIds": [], "namePatterns": ["sades"], "software": [] },
+    { "id": "sades", "name": "SADES", "usbVids": [], "btCompanyIds": [], "namePatterns": ["sades", "skyblade"], "software": [] },
     { "id": "redragon", "name": "Redragon", "usbVids": [], "btCompanyIds": [], "namePatterns": ["redragon"], "software": [] }
   ],
   "_chipVendorsComment": "VIDs de fabricantes de chips usados por dispositivos genéricos / marca blanca. Una marca real también puede usarlos: se decide por nombre antes.",

@@ -40,8 +40,10 @@ public sealed class TrayManager : IDisposable
         TrayIcon.SetIcons(app, _icons);
     }
 
-    public void Update(IReadOnlyList<MergedDevice> devices, IReadOnlySet<string> pinned)
+    public void Update(IReadOnlyList<MergedDevice> allDevices, IReadOnlySet<string> pinned)
     {
+        // Un dispositivo fijado que se apaga desaparece de la bandeja y vuelve al reconectarse.
+        var devices = allDevices.Where(d => d.IsConnected).ToList();
         _appIcon.ToolTipText = Truncate(BuildSummary(devices));
 
         var wanted = devices.Where(d => pinned.Contains(d.Id)).ToDictionary(d => d.Id);
