@@ -3,6 +3,14 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [versionado semántico](https://semver.org/lang/es/). Mientras la versión sea 0.x, la app está en desarrollo inicial.
 
+## [0.4.1] - 2026-11-24
+
+### Cambiado
+- **Lectura de Logitech ~30 veces más rápida** tras el primer escaneo: se recuerda en qué ranura del receptor respondió
+  cada dispositivo y solo se pregunta ahí (de ~2.200 ms a ~75 ms con un receptor Lightspeed). Cada 5 minutos se
+  hace un barrido completo para descubrir dispositivos nuevos; si el mouse duerme, no se fuerza el barrido.
+- Diagnóstico: `--repeat N` para medir varios escaneos seguidos en el mismo proceso.
+
 ## [0.4.0] - 2026-11-24
 
 ### Agregado
@@ -58,6 +66,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 - Clasificación de marca conocida o genérica y enlaces al software oficial.
 - Iconos en la bandeja del sistema con el % por dispositivo fijado, cierre a la bandeja e instancia única.
 
+[0.4.1]: https://github.com/Edo-ado/BatteryStats/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Edo-ado/BatteryStats/compare/fb10ddc...v0.2.0

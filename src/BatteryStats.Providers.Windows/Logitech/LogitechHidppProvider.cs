@@ -14,6 +14,9 @@ public sealed class LogitechHidppProvider : IBatteryProvider
     private const uint VendorLongUsage = 0xFF00_0002; // colección HID++ "long" (usage page 0xFF00, usage 2)
     private const byte ReceiverType = 7;
 
+    // Recuerda en qué ranuras respondió cada receptor: evita ~2 s de timeouts por escaneo (ver HidppSlotPlanner).
+    private readonly HidppSlotPlanner _planner = new();
+
     public string Name => "Logitech HID++";
     public int Priority => 30;
 
@@ -40,10 +43,11 @@ public sealed class LogitechHidppProvider : IBatteryProvider
             var client = new HidppClient(channel);
 
             // Por USB puede ser un receptor (1..6) o un dispositivo por cable (0xFF). Por Bluetooth siempre 0xFF.
-            byte[] indices = transport == Transport.Usb ? [0xFF, 1, 2, 3, 4, 5, 6] : [0xFF];
+            var plan = _planner.GetPlan(baseKey, transport);
+            var responded = new List<byte>();
             var found = 0;
 
-            foreach (var idx in indices)
+            foreach (var idx in plan.Indices)
             {
                 ct.ThrowIfCancellationRequested();
                 var d = new HidppDevice(client, idx);
@@ -51,6 +55,7 @@ public sealed class LogitechHidppProvider : IBatteryProvider
 
                 var type = d.GetRawType();
                 if (type == ReceiverType) continue;
+                responded.Add(idx);
 
                 var name = d.GetName();
                 var battery = d.GetBattery(Name);
@@ -74,6 +79,8 @@ public sealed class LogitechHidppProvider : IBatteryProvider
                 });
                 found++;
             }
+
+            _planner.Report(baseKey, plan, responded);
 
             // Receptor enchufado pero sin ningún dispositivo encendido: se marca como no conectado para
             // que la entrada HID "USB Receiver" no aparezca como si fuera un mouse activo.

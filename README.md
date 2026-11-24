@@ -1,4 +1,4 @@
-# BatteryStats [![v0.4.0](https://img.shields.io/badge/v0.4.0-00E5A0?style=for-the-badge&labelColor=131720)](https://github.com/Edo-ado/BatteryStats/releases/tag/v0.4.0)
+# BatteryStats [![v0.4.1](https://img.shields.io/badge/v0.4.1-00E5A0?style=for-the-badge&labelColor=131720)](https://github.com/Edo-ado/BatteryStats/releases/tag/v0.4.1)
 
 <!-- Al publicar una versión, actualizar aquí, en Directory.Build.props (<Version>) y en CHANGELOG.md. -->
 

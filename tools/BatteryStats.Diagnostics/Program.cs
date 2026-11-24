@@ -27,6 +27,19 @@ Console.WriteLine(new string('=', 100));
 var scanner = WindowsProviders.CreateScanner();
 var result = await scanner.ScanAsync();
 
+// --repeat N: repite el escaneo en el mismo proceso para medir el efecto de las cachés (p. ej. ranuras HID++).
+var repeatIdx = Array.IndexOf(args, "--repeat");
+if (repeatIdx >= 0 && repeatIdx + 1 < args.Length && int.TryParse(args[repeatIdx + 1], out var repeat))
+{
+    Console.WriteLine("\nTiempos por escaneo (ms):");
+    Console.WriteLine("  #1  " + string.Join("  ", result.Runs.Select(r => $"{r.Provider}={r.Elapsed.TotalMilliseconds:F0}")));
+    for (var i = 2; i <= repeat; i++)
+    {
+        result = await scanner.ScanAsync();
+        Console.WriteLine($"  #{i}  " + string.Join("  ", result.Runs.Select(r => $"{r.Provider}={r.Elapsed.TotalMilliseconds:F0}")));
+    }
+}
+
 Console.WriteLine("\nProveedores:");
 foreach (var r in result.Runs)
     Console.WriteLine($"  {r.Provider,-30} {r.DeviceCount,4} disp.  {r.Elapsed.TotalMilliseconds,7:F0} ms  {(r.Error is null ? "OK" : "ERROR " + r.Error)}");
