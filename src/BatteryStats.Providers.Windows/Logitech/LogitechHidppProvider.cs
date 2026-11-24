@@ -77,7 +77,7 @@ public sealed class LogitechHidppProvider : IBatteryProvider
 
             // Receptor enchufado pero sin ningún dispositivo encendido: se marca como no conectado para
             // que la entrada HID "USB Receiver" no aparezca como si fuera un mouse activo.
-            if (found == 0 && transport == Transport.Usb)
+            if (IsIdleReceiver(found, transport, TryGetProduct(dev)))
             {
                 result.Add(new DeviceSnapshot
                 {
@@ -95,6 +95,23 @@ public sealed class LogitechHidppProvider : IBatteryProvider
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Solo un RECEPTOR (Unifying, Bolt, Lightspeed: se identifican como "USB Receiver") sin respuesta en ningún
+    /// índice se considera "sin dispositivo". Un Logitech por cable o un headset que no hable HID++ 2.0, o un
+    /// timeout puntual con G HUB abierto, no deben ocultar el dispositivo: se sigue mostrando sin batería.
+    /// </summary>
+    public static bool IsIdleReceiver(int devicesFound, Transport transport, string? productName) =>
+        devicesFound == 0
+        && transport == Transport.Usb
+        && productName is not null
+        && productName.Contains("Receiver", StringComparison.OrdinalIgnoreCase);
+
+    private static string? TryGetProduct(HidDevice dev)
+    {
+        try { return dev.GetProductName(); }
+        catch { return null; }
     }
 
     private static bool IsHidppLongCollection(HidDevice dev)

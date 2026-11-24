@@ -187,3 +187,16 @@ public class RegistryReceiverTests
         Assert.Contains(list, d => d.Name == "K780");
     }
 }
+
+public class LogitechIdleReceiverTests
+{
+    [Theory]
+    [InlineData(0, Transport.Usb, "USB Receiver", true)]         // receptor sin mouse encendido
+    [InlineData(1, Transport.Usb, "USB Receiver", false)]        // receptor con dispositivo activo
+    [InlineData(0, Transport.Usb, "G733 Gaming Headset", false)] // headset sin HID++ 2.0: no se oculta
+    [InlineData(0, Transport.Usb, "G502 HERO Gaming Mouse", false)] // por cable o timeout puntual
+    [InlineData(0, Transport.Usb, null, false)]
+    [InlineData(0, Transport.BluetoothLE, "USB Receiver", false)]
+    public void Only_receivers_without_devices_are_idle(int found, Transport t, string? product, bool expected) =>
+        Assert.Equal(expected, BatteryStats.Providers.Windows.Logitech.LogitechHidppProvider.IsIdleReceiver(found, t, product));
+}
