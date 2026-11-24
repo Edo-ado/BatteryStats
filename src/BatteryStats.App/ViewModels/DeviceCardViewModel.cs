@@ -33,6 +33,57 @@ public sealed partial class DeviceCardViewModel : ObservableObject
     public string Id => device.Id;
     public string Name => device.Name;
 
+    /// <summary>Icono lineal del tipo (ver Theme/DeviceIcons).</summary>
+    public Geometry KindIcon => Theme.DeviceIcons.For(device.Kind);
+
+    // ---- Vista de detalle: solo datos útiles y verificables, nada inventado ----
+
+    public string KindText => device.Kind switch
+    {
+        DeviceKind.Mouse => "Mouse",
+        DeviceKind.Keyboard => "Teclado",
+        DeviceKind.Headset => "Auriculares",
+        DeviceKind.Speaker => "Parlante",
+        DeviceKind.Gamepad => "Control",
+        _ => "Otro",
+    };
+
+    public string BrandDetail => device.Brand.Category == BrandCategory.Known
+        ? $"{device.Brand.Brand!.Name}  ·  por {ReasonText(device.Brand.Reason)}"
+        : $"{BrandLabel}  ·  {ReasonText(device.Brand.Reason)}";
+
+    /// <summary>"Nombre / fabricante" → "nombre / fabricante"; las siglas ("VID USB…") se dejan tal cual.</summary>
+    private static string ReasonText(string reason) =>
+        reason.Length > 1 && char.IsUpper(reason[0]) && char.IsLower(reason[1])
+            ? char.ToLowerInvariant(reason[0]) + reason[1..]
+            : reason;
+
+    public string VidPidText => device.VendorId is { } vid
+        ? $"{vid:X4}:{device.ProductId:X4}" + (device.VendorIdSource == VendorIdSource.BluetoothSig ? "  (Bluetooth SIG)" : "")
+        : "—";
+
+    public string BluetoothAddressText => device.Sources.Select(s => s.BluetoothAddress).FirstOrDefault(a => a is not null)
+        is { } a ? string.Join(":", Enumerable.Range(0, 6).Select(i => a.Substring(i * 2, 2))) : "—";
+
+    public bool HasBluetoothAddress => BluetoothAddressText != "—";
+
+    public string BatterySourceText => device.Battery?.Source ?? "Ninguna";
+
+    public string LastReadText => device.Battery is { } b
+        ? (b.IsLive ? b.Timestamp.ToString("HH:mm:ss") : $"{b.Timestamp:HH:mm:ss}  ({Age(b.Timestamp)})")
+        : "—";
+
+    public string ChargingDetail => device.Battery?.Charging switch
+    {
+        ChargingState.Charging => "Cargando",
+        ChargingState.Full => "Carga completa",
+        ChargingState.Discharging => "Sin cargar",
+        _ => "Desconocido",
+    };
+
+    /// <summary>Qué proveedores vieron el dispositivo (útil para saber por qué se muestra así).</summary>
+    public string SourcesText => string.Join(", ", device.Sources.Select(s => s.ProviderName).Distinct());
+
     public string KindLabel => device.Kind switch
     {
         DeviceKind.Mouse => "MOUSE",

@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using BatteryStats.App.Settings;
+using BatteryStats.App.Theme;
 using BatteryStats.App.Tray;
 using BatteryStats.App.ViewModels;
 using BatteryStats.App.Views;
@@ -31,6 +32,11 @@ public partial class App : Application
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
             var settings = new SettingsStore();
+
+            // Color de acento guardado: se aplica antes de crear las ventanas.
+            var accent = AccentPalette.Find(settings.Current.AccentColor);
+            AccentPalette.Apply(this, accent);
+            TrayIconRenderer.Accent = AccentPalette.Current;
             var startup = new StartupRegistration();
             startup.RefreshPathIfEnabled(); // si la app cambió de carpeta, el inicio con Windows sigue funcionando
 
@@ -74,6 +80,21 @@ public partial class App : Application
                         settings.Save();
                         alerts.NotifyLow = alerts.NotifyFull = on;
                     }),
+                ],
+                choices:
+                [
+                    new TrayManager.Choice("Color de acento",
+                        AccentPalette.Options.Select(o => o.Name).ToList(),
+                        AccentPalette.Options.ToList().IndexOf(accent),
+                        i =>
+                        {
+                            var option = AccentPalette.Options[i];
+                            AccentPalette.Apply(this, option);
+                            TrayIconRenderer.Accent = AccentPalette.Current;
+                            _tray?.RefreshAppIcon();
+                            settings.Current.AccentColor = option.Hex;
+                            settings.Save();
+                        }),
                 ]);
 
             vm.Changed += () =>
@@ -109,6 +130,26 @@ public partial class App : Application
                     _alert.ShowAlert(new BatteryAlert(BatteryAlertKind.Low, "demo", "Dispositivo de ejemplo", 15));
                 }
                 vm.Changed += Demo;
+            }
+
+            // Desarrollo: abrir la ficha del primer dispositivo y/o probar un acento sin guardarlo.
+            var args = desktop.Args ?? [];
+            var accentIdx = Array.IndexOf(args, "--demo-accent");
+            if (accentIdx >= 0 && accentIdx + 1 < args.Length && int.TryParse(args[accentIdx + 1], out var n)
+                && n >= 0 && n < AccentPalette.Options.Count)
+            {
+                AccentPalette.Apply(this, AccentPalette.Options[n]);
+                TrayIconRenderer.Accent = AccentPalette.Current;
+            }
+            if (args.Contains("--demo-detail"))
+            {
+                void Detail()
+                {
+                    vm.Changed -= Detail;
+                    var first = vm.Devices.FirstOrDefault(d => d.HasBattery) ?? vm.Devices.FirstOrDefault();
+                    if (first is not null) vm.OpenDetailCommand.Execute(first);
+                }
+                vm.Changed += Detail;
             }
 
             vm.Start();

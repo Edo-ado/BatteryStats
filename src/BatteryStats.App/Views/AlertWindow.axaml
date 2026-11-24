@@ -11,7 +11,7 @@
           BorderThickness="1" CornerRadius="10" ClipToBounds="True" Cursor="Hand"
           PointerPressed="OnClicked">
     <Grid ColumnDefinitions="4,*">
-      <Border x:Name="AccentBar" Background="{StaticResource AccentBrush}" />
+      <Border x:Name="AccentBar" Background="{DynamicResource AccentBrush}" />
       <StackPanel Grid.Column="1" Margin="14,12" Spacing="3">
         <TextBlock x:Name="TitleText" FontSize="13" FontWeight="SemiBold" />
         <TextBlock x:Name="MessageText" Classes="muted" TextWrapping="Wrap" />

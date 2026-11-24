@@ -20,10 +20,13 @@ public sealed class TrayManager : IDisposable
     /// <summary>Opción con casilla del menú: estado inicial y qué hacer al cambiarla.</summary>
     public sealed record Toggle(string Header, bool IsChecked, Action<bool> OnChanged);
 
+    /// <summary>Submenú de opción única (p. ej. "Color de acento").</summary>
+    public sealed record Choice(string Header, IReadOnlyList<string> Options, int Selected, Action<int> OnSelected);
+
     /// <param name="onAppIconClick">Clic en el icono de la app: panel con todos los dispositivos.</param>
     /// <param name="onDeviceIconClick">Clic en el icono de un dispositivo fijado (recibe su Id): panel de ese dispositivo.</param>
     public TrayManager(Application app, Action onAppIconClick, Action<string> onDeviceIconClick,
-        Action showWindow, Action refresh, Action exit, IEnumerable<Toggle> toggles)
+        Action showWindow, Action refresh, Action exit, IEnumerable<Toggle> toggles, IEnumerable<Choice> choices)
     {
         _onDeviceIconClick = onDeviceIconClick;
 
@@ -31,6 +34,7 @@ public sealed class TrayManager : IDisposable
         menu.Items.Add(Item("Abrir BatteryStats", showWindow));
         menu.Items.Add(Item("Actualizar ahora", refresh));
         menu.Items.Add(new NativeMenuItemSeparator());
+        foreach (var c in choices) menu.Items.Add(ChoiceItem(c));
         foreach (var t in toggles) menu.Items.Add(CheckItem(t));
         menu.Items.Add(new NativeMenuItemSeparator());
         menu.Items.Add(Item("Salir", exit));
@@ -120,6 +124,28 @@ public sealed class TrayManager : IDisposable
     }
 
     private static string Truncate(string s) => s.Length <= MaxTooltip ? s : s[..(MaxTooltip - 1)] + "…";
+
+    /// <summary>Redibuja el icono de la app (p. ej. al cambiar el color de acento).</summary>
+    public void RefreshAppIcon() => _appIcon.Icon = TrayIconRenderer.RenderApp();
+
+    private static NativeMenuItem ChoiceItem(Choice c)
+    {
+        var sub = new NativeMenu();
+        var items = new List<NativeMenuItem>();
+        for (var i = 0; i < c.Options.Count; i++)
+        {
+            var index = i;
+            var item = new NativeMenuItem(c.Options[i]) { ToggleType = NativeMenuItemToggleType.Radio, IsChecked = i == c.Selected };
+            item.Click += (_, _) =>
+            {
+                for (var j = 0; j < items.Count; j++) items[j].IsChecked = j == index;
+                c.OnSelected(index);
+            };
+            items.Add(item);
+            sub.Items.Add(item);
+        }
+        return new NativeMenuItem(c.Header) { Menu = sub };
+    }
 
     private static NativeMenuItem CheckItem(Toggle t)
     {

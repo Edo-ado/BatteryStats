@@ -16,7 +16,7 @@
       <StackPanel Spacing="2">
         <StackPanel Orientation="Horizontal">
           <TextBlock Text="BATTERY" FontSize="13" FontWeight="Bold" LetterSpacing="1.5" />
-          <TextBlock Text="STATS" FontSize="13" FontWeight="Bold" LetterSpacing="1.5" Foreground="{StaticResource AccentBrush}" />
+          <TextBlock Text="STATS" FontSize="13" FontWeight="Bold" LetterSpacing="1.5" Foreground="{DynamicResource AccentBrush}" />
         </StackPanel>
         <TextBlock Classes="muted" FontSize="11" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
       </StackPanel>
@@ -27,12 +27,15 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:DeviceCardViewModel">
             <StackPanel Spacing="5" Margin="0,4">
-              <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Spacing="1">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Viewbox Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center">
+                  <Canvas Width="24" Height="24"><Path Classes="icon" Data="{Binding KindIcon}" /></Canvas>
+                </Viewbox>
+                <StackPanel Grid.Column="1" Spacing="1">
                   <TextBlock Classes="tag" FontSize="10" Text="{Binding KindLabel}" />
                   <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="0">
+                <StackPanel Grid.Column="2" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="0">
                   <TextBlock IsVisible="{Binding HasBattery}" Text="{Binding BatteryText}" FontSize="18" FontWeight="Bold"
                              Foreground="{Binding BatteryBrush}" HorizontalAlignment="Right" />
                   <TextBlock IsVisible="{Binding NoBattery}" Text="—" FontSize="18" Classes="muted" HorizontalAlignment="Right" />

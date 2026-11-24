@@ -26,6 +26,32 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
     [ObservableProperty] private string _status = "Buscando dispositivos…";
     [ObservableProperty] private bool _isEmpty;
 
+    /// <summary>Dispositivo abierto en la vista de detalle (null = lista).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDetailOpen), nameof(IsListVisible))]
+    private DeviceCardViewModel? _selectedDevice;
+
+    private string? _selectedId;
+    [ObservableProperty] private bool _selectedDisconnected;
+
+    public bool IsDetailOpen => SelectedDevice is not null;
+    public bool IsListVisible => SelectedDevice is null;
+
+    [RelayCommand]
+    private void OpenDetail(DeviceCardViewModel card)
+    {
+        _selectedId = card.Id;
+        SelectedDisconnected = false;
+        SelectedDevice = card;
+    }
+
+    [RelayCommand]
+    private void CloseDetail()
+    {
+        _selectedId = null;
+        SelectedDevice = null;
+    }
+
     public void Start()
     {
         _ = RefreshAsync();
@@ -52,6 +78,14 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
 
             Devices.Clear();
             foreach (var d in visible) Devices.Add(d);
+
+            // La ficha abierta sigue al dispositivo tras cada escaneo; si ya no está, se avisa en la propia ficha.
+            if (_selectedId is not null)
+            {
+                var again = visible.FirstOrDefault(d => d.Id == _selectedId);
+                SelectedDisconnected = again is null;
+                if (again is not null) SelectedDevice = again;
+            }
 
             IsEmpty = Devices.Count == 0;
             var failed = result.Runs.Count(r => r.Error is not null);

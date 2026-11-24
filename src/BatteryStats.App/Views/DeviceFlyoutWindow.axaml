@@ -12,9 +12,12 @@
   <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
           BorderThickness="1" CornerRadius="10" Padding="16,14">
     <StackPanel Spacing="0">
-      <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Classes="tag" FontSize="10" Text="{Binding KindLabel}" />
-        <TextBlock Grid.Column="1" Classes="muted" FontSize="11" Text="{Binding TransportLabel}" />
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Viewbox Width="16" Height="16" Margin="0,0,7,0" VerticalAlignment="Center">
+          <Canvas Width="24" Height="24"><Path Classes="icon" Data="{Binding KindIcon}" /></Canvas>
+        </Viewbox>
+        <TextBlock Grid.Column="1" Classes="tag" FontSize="10" Text="{Binding KindLabel}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Classes="muted" FontSize="11" Text="{Binding TransportLabel}" VerticalAlignment="Center" />
       </Grid>
 
       <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,6,0,1" />

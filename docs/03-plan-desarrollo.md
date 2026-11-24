@@ -20,11 +20,11 @@ Objetivo: confirmar con **tus dispositivos reales** qué funciona antes de dise�
 - **Entregable:** la app lista los dispositivos con tipo, marca, batería y estado genérico o de marca.
 
 ## Fase 2 — Interfaz principal
-- [ ] Sistema de diseño: paleta oscura, un color de acento configurable, una tipografía, colores de estado
+- [x] Sistema de diseño: paleta oscura, un color de acento configurable, una tipografía, colores de estado
       (verde > 50 %, ámbar 20–50 %, rojo < 20 %) y una barra de batería clara.
-      Sin emojis: iconografía lineal coherente (por ejemplo Lucide o Fluent icons).
+      Sin emojis: iconografía lineal propia por tipo (Theme/DeviceIcons). Acento: 5 colores desde el menú de la bandeja.
 - [x] Panel principal (primera versión): tarjetas por dispositivo (icono del tipo, nombre, marca, %, cargando, conexión).
-- [ ] Vista de detalle: VID/PID, firmware si existe, fuente del dato, última actualización y
+- [x] Vista de detalle (clic en una tarjeta): VID/PID, dirección BT, marca y por qué, fuente del dato, última lectura y
       botón **"Abrir software oficial"** cuando la marca lo tiene.
 - [x] Estados vacíos y "batería no disponible" claros.
 - **Entregable:** interfaz completa con datos reales.
@@ -61,7 +61,7 @@ Ordenados según los dispositivos que tengas o los más populares:
 - Cambiar la configuración de los periféricos (DPI, RGB): eso lo hace el software oficial.
 
 ## Próximo paso inmediato
-Fases 0, 1 y 3 completas; Fase 4 con Logitech y SADES. Siguiente:
-1. Fase 2: vista de detalle por dispositivo y sistema de diseño (iconos lineales por tipo, acento configurable).
-2. Optimizar HID++: recordar qué índice respondió para no esperar por ranuras vacías en cada escaneo.
-3. Fase 5: pantalla de ajustes (umbral de batería baja, intervalo) e instalador.
+Fases 0–3 completas; Fase 4 con Logitech y SADES. Siguiente:
+1. Optimizar HID++: recordar qué índice respondió para no esperar por ranuras vacías en cada escaneo.
+2. Fase 5: pantalla de ajustes (umbral de batería baja, intervalo) e instalador.
+3. Fase 4: proveedores de Razer y headsets (SteelSeries, HyperX).
