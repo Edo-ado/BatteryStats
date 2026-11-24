@@ -1,12 +1,29 @@
 using System.Diagnostics;
 using Avalonia.Media;
 using BatteryStats.Core;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BatteryStats.App.ViewModels;
 
-public sealed partial class DeviceCardViewModel(MergedDevice device)
+public sealed partial class DeviceCardViewModel : ObservableObject
 {
+    private readonly MergedDevice device;
+    private readonly Action<string, bool> _onPinnedChanged;
+
+    public DeviceCardViewModel(MergedDevice device, bool isPinned, Action<string, bool> onPinnedChanged)
+    {
+        this.device = device;
+        _isPinned = isPinned;
+        _onPinnedChanged = onPinnedChanged;
+        Software = device.Brand.Brand?.Software.Select(s => new SoftwareLinkViewModel(s)).ToList() ?? [];
+    }
+
+    /// <summary>Mostrar este dispositivo como icono propio en la bandeja del sistema.</summary>
+    [ObservableProperty] private bool _isPinned;
+
+    partial void OnIsPinnedChanged(bool value) => _onPinnedChanged(device.Id, value);
+
     private static readonly IBrush High = new SolidColorBrush(Color.Parse("#2BD97C"));
     private static readonly IBrush Medium = new SolidColorBrush(Color.Parse("#F5B83D"));
     private static readonly IBrush Low = new SolidColorBrush(Color.Parse("#FF4D5E"));
@@ -68,8 +85,7 @@ public sealed partial class DeviceCardViewModel(MergedDevice device)
         ? "Batería no disponible para este receptor"
         : "Batería no disponible";
 
-    public IReadOnlyList<SoftwareLinkViewModel> Software { get; } =
-        device.Brand.Brand?.Software.Select(s => new SoftwareLinkViewModel(s)).ToList() ?? [];
+    public IReadOnlyList<SoftwareLinkViewModel> Software { get; }
 
     public bool HasSoftware => Software.Count > 0;
 }

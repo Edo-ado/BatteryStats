@@ -73,7 +73,10 @@ public sealed class DeviceRegistry(BrandClassifier classifier)
         var withVid = byPriority.FirstOrDefault(s => s.VendorId is not null);
         var kind = byPriority.Select(s => s.Kind).FirstOrDefault(k => k != DeviceKind.Other);
         var merged = new MergedDevice(
-            Id: g[0].BluetoothAddress ?? $"{g[0].ProviderName}:{g[0].Key}",
+            // Id estable entre escaneos (se usa para recordar qué dispositivos están fijados en la bandeja).
+            Id: g.Select(s => s.BluetoothAddress).FirstOrDefault(a => a is not null) is { } addr
+                ? $"bt:{addr}"
+                : $"{byPriority[0].ProviderName}:{byPriority[0].Key}",
             Name: name,
             Kind: DeviceKindClassifier.Resolve(kind, name),
             Transport: byPriority.Select(s => s.Transport).FirstOrDefault(t => t != Transport.Unknown),

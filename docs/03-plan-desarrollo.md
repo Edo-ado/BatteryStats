@@ -30,9 +30,10 @@ Objetivo: confirmar con **tus dispositivos reales** qué funciona antes de dise�
 - **Entregable:** interfaz completa con datos reales.
 
 ## Fase 3 — Barra de tareas y segundo plano
-- [ ] Icono de bandeja por dispositivo fijado, con el % dibujado y adaptado al DPI.
+- [x] Icono de bandeja por dispositivo fijado, con el % dibujado y adaptado al DPI.
 - [ ] *Flyout* compacto al hacer clic en la bandeja.
-- [ ] Minimizar a la bandeja, iniciar con Windows y un solo proceso a la vez.
+- [x] Minimizar a la bandeja y un solo proceso a la vez.
+- [ ] Iniciar con Windows (la app ya acepta `--minimized` para arrancar oculta).
 - [ ] Notificaciones: batería baja (umbral configurable) y carga completa.
 - **Entregable:** la app se puede usar en el día a día.
 
@@ -60,7 +61,7 @@ Ordenados según los dispositivos que tengas o los más populares:
 
 ## Próximo paso inmediato
 Fase 0 y 1 completadas (ver resultados en el doc 01, sección 9). Siguiente:
-Logitech HID++ listo: la batería de tu G502 LIGHTSPEED ya se lee por esta vía. Siguiente:
-1. Fase 3: icono en la bandeja del sistema con el porcentaje.
+Bandeja lista: un icono por dispositivo fijado con su % dibujado, más el icono de la app (menú y resumen). Siguiente:
+1. Completar la Fase 3: *flyout* compacto, iniciar con Windows y avisos de batería baja.
 2. Pulir la interfaz de la Fase 2 (vista de detalle, acento configurable).
 3. Optimizar HID++: recordar qué índice respondió para no esperar por ranuras vacías en cada escaneo.

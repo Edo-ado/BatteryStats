@@ -12,6 +12,13 @@ Requiere el SDK de .NET 9.
 | App | `dotnet run --project src/BatteryStats.App` |
 | Diagnóstico de dispositivos | `dotnet run --project tools/BatteryStats.Diagnostics -- --raw` |
 | Pruebas | `dotnet test` |
+| Exportar iconos de bandeja a PNG (revisión visual) | `dotnet run --project src/BatteryStats.App -- --export-tray-icons <carpeta>` |
+
+## Bandeja del sistema
+- Icono de la app: el clic abre la ventana; el menú tiene Abrir, Actualizar y Salir; el tooltip resume todas las baterías.
+- Un icono por dispositivo fijado, con el % y una barra (verde/ámbar/rojo; celeste si está cargando).
+- Cerrar la ventana la oculta en la bandeja. Solo hay una instancia: abrirla de nuevo muestra la ventana existente.
+- Los dispositivos fijados se eligen en cada tarjeta ("Mostrar en la barra de tareas") y se guardan en `%APPDATA%\BatteryStats\settings.json`.
 
 ## Estructura
 - `src/BatteryStats.Core`: dominio, catálogo de marcas (`Data/brands.json`), clasificadores y fusión de dispositivos.

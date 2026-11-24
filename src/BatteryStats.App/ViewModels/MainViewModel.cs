@@ -1,17 +1,26 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
+using BatteryStats.App.Settings;
 using BatteryStats.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BatteryStats.App.ViewModels;
 
-public partial class MainViewModel(BatteryScanner scanner) : ObservableObject
+public partial class MainViewModel(BatteryScanner scanner, SettingsStore settings) : ObservableObject
 {
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(60);
     private DispatcherTimer? _timer;
 
     public ObservableCollection<DeviceCardViewModel> Devices { get; } = [];
+
+    /// <summary>Último resultado completo (lo usa la bandeja).</summary>
+    public IReadOnlyList<MergedDevice> LastDevices { get; private set; } = [];
+
+    public IReadOnlySet<string> PinnedDevices => settings.Current.PinnedDevices;
+
+    /// <summary>Se dispara tras cada escaneo y cada vez que se fija/desfija un dispositivo.</summary>
+    public event Action? Changed;
 
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _status = "Buscando dispositivos…";
@@ -33,9 +42,12 @@ public partial class MainViewModel(BatteryScanner scanner) : ObservableObject
         try
         {
             var result = await Task.Run(() => scanner.ScanAsync());
+            LastDevices = result.Devices;
+            ApplyInitialPins(result.Devices);
+
             var visible = result.Devices
                 .Where(d => d.Kind != DeviceKind.Other || d.Battery is not null)
-                .Select(d => new DeviceCardViewModel(d))
+                .Select(d => new DeviceCardViewModel(d, settings.Current.PinnedDevices.Contains(d.Id), SetPinned))
                 .ToList();
 
             Devices.Clear();
@@ -45,6 +57,7 @@ public partial class MainViewModel(BatteryScanner scanner) : ObservableObject
             var failed = result.Runs.Count(r => r.Error is not null);
             Status = $"{Devices.Count} dispositivos  ·  actualizado {DateTime.Now:HH:mm}"
                      + (failed > 0 ? $"  ·  {failed} fuente(s) con error" : "");
+            Changed?.Invoke();
         }
         catch (Exception ex)
         {
@@ -54,5 +67,25 @@ public partial class MainViewModel(BatteryScanner scanner) : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    /// <summary>La primera vez se fijan en la bandeja todos los dispositivos que informan batería.</summary>
+    private void ApplyInitialPins(IReadOnlyList<MergedDevice> devices)
+    {
+        if (settings.Current.InitialPinDone) return;
+        var withBattery = devices.Where(d => d.Battery?.Percent is not null).ToList();
+        if (withBattery.Count == 0) return;
+
+        foreach (var d in withBattery) settings.Current.PinnedDevices.Add(d.Id);
+        settings.Current.InitialPinDone = true;
+        settings.Save();
+    }
+
+    private void SetPinned(string id, bool pinned)
+    {
+        var changed = pinned ? settings.Current.PinnedDevices.Add(id) : settings.Current.PinnedDevices.Remove(id);
+        if (!changed) return;
+        settings.Save();
+        Changed?.Invoke();
     }
 }
