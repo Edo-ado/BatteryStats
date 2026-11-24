@@ -14,4 +14,7 @@
     <ProjectReference Include="..\..\src\BatteryStats.Core\BatteryStats.Core.csproj" />
     <ProjectReference Include="..\..\src\BatteryStats.Providers.Windows\BatteryStats.Providers.Windows.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BatteryStats.App\BatteryStats.App.csproj" />
+  </ItemGroup>
 </Project>

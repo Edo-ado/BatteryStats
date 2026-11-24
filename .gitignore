@@ -8,3 +8,6 @@ TestResults/
 captures/
 *.pcap
 *.pcapng
+
+# Salidas de compilación del instalador
+artifacts/

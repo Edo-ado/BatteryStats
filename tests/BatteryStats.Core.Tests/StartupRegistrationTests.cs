@@ -51,6 +51,20 @@ public sealed class StartupRegistrationTests : IDisposable
         Assert.Equal(otherExisting, after.GetValue("BatteryStats"));
     }
 
+    [Fact]
+    public void Uninstall_removes_only_the_entry_of_the_installed_copy()
+    {
+        var s = new StartupRegistration(_key);
+        using (var k = Registry.CurrentUser.CreateSubKey(_key, writable: true))
+            k.SetValue("BatteryStats", "\"C:\\Users\\x\\AppData\\Local\\BatteryStats\\current\\BatteryStats.App.exe\" --minimized");
+
+        Assert.False(s.RemoveIfPointsInto(@"C:\Proyectos\BatteryStats\bin"));          // otra copia: no se toca
+        Assert.True(s.IsEnabled());
+        Assert.True(s.RemoveIfPointsInto(@"C:\Users\x\AppData\Local\BatteryStats"));   // la instalada: se quita
+        Assert.False(s.IsEnabled());
+        Assert.False(s.RemoveIfPointsInto(@"C:\Users\x\AppData\Local\BatteryStats"));  // sin entrada: nada
+    }
+
     [Theory]
     [InlineData("\"C:\\Program Files\\App\\app.exe\" --minimized", "C:\\Program Files\\App\\app.exe")]
     [InlineData("C:\\app.exe --minimized", "C:\\app.exe")]

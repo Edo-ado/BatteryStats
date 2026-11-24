@@ -125,6 +125,12 @@ public static class TrayIconRenderer
                 Save(RenderDevice(battery), Path.Combine(dir, $"{size}px-{name}.png"));
             Save(RenderApp(), Path.Combine(dir, $"{size}px-app.png"));
         }
+        // Icono de la aplicación (ejecutable, instalador, menú Inicio): la pila en todos los tamaños de un .ico.
+        foreach (var size in new[] { 16, 20, 24, 32, 40, 48, 64, 128, 256 })
+        {
+            _forcedSize = size;
+            Save(RenderApp(), Path.Combine(dir, $"appicon-{size}.png"));
+        }
         _forcedSize = null;
 
         static void Save(WindowIcon icon, string path)

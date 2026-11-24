@@ -39,6 +39,23 @@ public sealed class StartupRegistration(string keyPath = StartupRegistration.Run
             key.SetValue(valueName, Command, RegistryValueKind.String);
     }
 
+    /// <summary>
+    /// Al desinstalar: quita la entrada de inicio SOLO si apunta a un ejecutable dentro de
+    /// <paramref name="installDirectory"/> (no toca la de otra copia, p. ej. una compilación de desarrollo).
+    /// </summary>
+    public bool RemoveIfPointsInto(string installDirectory)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(keyPath, writable: true);
+        if (key?.GetValue(valueName) is not string current) return false;
+
+        var exe = Path.GetFullPath(ExePathOf(current));
+        var dir = Path.GetFullPath(installDirectory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        if (!exe.StartsWith(dir, StringComparison.OrdinalIgnoreCase)) return false;
+
+        key.DeleteValue(valueName, throwOnMissingValue: false);
+        return true;
+    }
+
     /// <summary>"\"C:\ruta\app.exe\" --minimized" → "C:\ruta\app.exe".</summary>
     public static string ExePathOf(string command)
     {

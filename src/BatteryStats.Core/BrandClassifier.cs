@@ -53,7 +53,8 @@ public sealed class BrandCatalog
 
     public static BrandCatalog Load(Stream json)
     {
-        var dto = JsonSerializer.Deserialize<CatalogDto>(json, JsonOptions)
+        // Serializador generado en compilación (no por reflexión): compatible con la publicación recortada.
+        var dto = JsonSerializer.Deserialize(json, CoreJsonContext.Default.CatalogDto)
                   ?? throw new InvalidDataException("brands.json vacío");
         return new BrandCatalog(dto);
     }
@@ -77,24 +78,28 @@ public sealed class BrandCatalog
 
     private static ushort ParseHex(string s) => ushort.Parse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        ReadCommentHandling = JsonCommentHandling.Skip,
-    };
-
-    private sealed record CatalogDto(
-        [property: JsonPropertyName("brands")] List<BrandDto> Brands,
-        [property: JsonPropertyName("chipVendors")] List<ChipDto> ChipVendors,
-        [property: JsonPropertyName("btChipVendors")] List<ChipDto>? BtChipVendors);
-
-    private sealed record BrandDto(string Id, string Name, List<string> UsbVids, List<string> BtCompanyIds,
-        List<string> NamePatterns, List<SoftwareDto> Software);
-
-    private sealed record SoftwareDto(string Name, string Url);
-
-    private sealed record ChipDto(string Vid, string Name);
 }
+
+// Forma de brands.json. Internos (no privados) para que el generador de System.Text.Json pueda verlos.
+internal sealed record CatalogDto(
+    [property: JsonPropertyName("brands")] List<BrandDto> Brands,
+    [property: JsonPropertyName("chipVendors")] List<ChipDto> ChipVendors,
+    [property: JsonPropertyName("btChipVendors")] List<ChipDto>? BtChipVendors);
+
+internal sealed record BrandDto(string Id, string Name, List<string> UsbVids, List<string> BtCompanyIds,
+    List<string> NamePatterns, List<SoftwareDto> Software);
+
+internal sealed record SoftwareDto(string Name, string Url);
+
+internal sealed record ChipDto(string Vid, string Name);
+
+/// <summary>
+/// Serializador JSON generado en compilación. Al publicar recortado (PublishTrimmed) .NET desactiva el JSON por
+/// reflexión, y cargar brands.json con él cerraba la app al arrancar.
+/// </summary>
+[JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip)]
+[JsonSerializable(typeof(CatalogDto))]
+internal sealed partial class CoreJsonContext : JsonSerializerContext;
 
 /// <summary>
 /// Decide si un dispositivo es de marca conocida o genérico. Orden de confianza:

@@ -7,4 +7,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\BatteryStats.Providers.Windows\BatteryStats.Providers.Windows.csproj" />
   </ItemGroup>
+  <!-- Igual que la app: para verificar que el recorte no cambia lo que detectan los proveedores. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="HidSharp" />
+  </ItemGroup>
 </Project>

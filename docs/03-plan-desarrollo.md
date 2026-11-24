@@ -49,7 +49,8 @@ Ordenados según los dispositivos que tengas o los más populares:
 ## Fase 5 — Pulido y distribución
 - [x] Ajustes: intervalo de lectura, umbral de batería baja, avisos, inicio con Windows y acento (sincronizados con la bandeja).
 - [x] Informe de diagnóstico exportable desde Ajustes → Soporte (`Documentos\BatteryStats`).
-- [ ] Instalador (MSIX o Inno Setup / Velopack con auto-actualización).
+- [x] Instalador con Velopack (`tools/build-installer.ps1`): .NET incluido y recortado, ~30 MB, sin administrador.
+      Sin actualizaciones automáticas mientras el repositorio sea privado.
 - [ ] Historial de batería (gráfico simple) — opcional.
 
 ## Fase 6 — Futuro
@@ -61,8 +62,6 @@ Ordenados según los dispositivos que tengas o los más populares:
 - Cambiar la configuración de los periféricos (DPI, RGB): eso lo hace el software oficial.
 
 ## Próximo paso inmediato
-Fases 0–3 completas; Fase 4 con Logitech y SADES. Siguiente:
-1. Fase 5: instalador (con acceso directo en el menú Inicio y actualizaciones).
-2. Fase 4: proveedores de Razer y headsets (SteelSeries, HyperX).
-
-Hecho: HID++ recuerda la ranura de cada dispositivo (de ~2,2 s a ~75 ms por escaneo; `HidppSlotPlanner`).
+Fases 0–3 y 5 completas (el historial de batería queda opcional); Fase 4 con Logitech y SADES. Siguiente:
+1. Fase 4: proveedores de Razer y headsets (SteelSeries, HyperX).
+2. Opcional: historial de batería y actualizaciones automáticas (si las releases pasan a ser públicas).

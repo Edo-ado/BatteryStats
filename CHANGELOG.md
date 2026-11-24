@@ -3,6 +3,20 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [versionado semántico](https://semver.org/lang/es/). Mientras la versión sea 0.x, la app está en desarrollo inicial.
 
+## [0.6.0] - 2026-11-24
+
+### Agregado
+- **Instalador** (`BatteryStats-win-Setup.exe`, ~30 MB, con Velopack): sin administrador, .NET incluido y recortado,
+  acceso directo en el menú Inicio y desinstalación desde Configuración → Aplicaciones. Al desinstalar quita su
+  entrada de "Iniciar con Windows" (solo si es la de la copia instalada) y conserva la configuración.
+- **Icono de la aplicación** (ejecutable, ventana, instalador y menú Inicio).
+- `tools/build-installer.ps1` para generar el instalador.
+
+### Corregido
+- El catálogo de marcas y `settings.json` usan serializadores JSON generados: necesarios para la versión recortada
+  (antes se cerraba al arrancar y podía reiniciar la configuración).
+- La pantalla de ajustes se abre siempre desde arriba.
+
 ## [0.5.0] - 2026-11-24
 
 ### Agregado
@@ -85,6 +99,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 - Clasificación de marca conocida o genérica y enlaces al software oficial.
 - Iconos en la bandeja del sistema con el % por dispositivo fijado, cierre a la bandeja e instancia única.
 
+[0.6.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Edo-ado/BatteryStats/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Edo-ado/BatteryStats/compare/v0.3.0...v0.4.0
