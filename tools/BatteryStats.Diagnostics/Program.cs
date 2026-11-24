@@ -1,0 +1,52 @@
+// Herramienta de la Fase 0: muestra qué detecta cada proveedor en ESTE PC y con qué método se obtuvo la batería.
+// Uso:
+//   dotnet run --project tools/BatteryStats.Diagnostics             -> resumen de dispositivos fusionados
+//   dotnet run --project tools/BatteryStats.Diagnostics -- --raw    -> además, lo que reportó cada proveedor
+//   dotnet run --project tools/BatteryStats.Diagnostics -- --all    -> incluye dispositivos HID sin tipo reconocido
+using System.Text;
+using BatteryStats.Core;
+using BatteryStats.Providers.Windows;
+
+Console.OutputEncoding = Encoding.UTF8;
+var showRaw = args.Contains("--raw");
+var showAll = args.Contains("--all");
+
+Console.WriteLine("BatteryStats — diagnóstico de dispositivos");
+Console.WriteLine($"{Environment.OSVersion}  |  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+Console.WriteLine(new string('=', 100));
+
+var scanner = WindowsProviders.CreateScanner();
+var result = await scanner.ScanAsync();
+
+Console.WriteLine("\nProveedores:");
+foreach (var r in result.Runs)
+    Console.WriteLine($"  {r.Provider,-30} {r.DeviceCount,4} disp.  {r.Elapsed.TotalMilliseconds,7:F0} ms  {(r.Error is null ? "OK" : "ERROR " + r.Error)}");
+
+var devices = result.Devices.Where(d => showAll || d.Kind != DeviceKind.Other || d.Battery is not null).ToList();
+
+Console.WriteLine($"\nDispositivos ({devices.Count} de {result.Devices.Count}; usa --all para ver todos):\n");
+Console.WriteLine($"  {"Tipo",-9} {"Nombre",-34} {"Conexión",-17} {"VID:PID",-10} {"Batería",-8} {"Marca",-22} Fuente batería");
+Console.WriteLine("  " + new string('-', 120));
+foreach (var d in devices)
+{
+    var vidpid = d.VendorId is null ? "-" : $"{d.VendorId:X4}:{d.ProductId:X4}";
+    var batt = d.Battery?.Percent is { } p ? $"{p}%" + (d.Battery.Charging == ChargingState.Charging ? "+" : "") : "n/d";
+    var brand = d.Brand.Category switch
+    {
+        BrandCategory.Known => d.Brand.Brand!.Name,
+        BrandCategory.Generic => "Genérico" + (d.Brand.ChipVendor is { } c ? $" ({c})" : ""),
+        _ => "No reconocida",
+    };
+    Console.WriteLine($"  {d.Kind,-9} {Trunc(d.Name, 34),-34} {d.Transport,-17} {vidpid,-10} {batt,-8} {Trunc(brand, 22),-22} {d.Battery?.Source ?? "-"}");
+}
+
+if (showRaw)
+{
+    Console.WriteLine("\nDatos crudos por proveedor:");
+    foreach (var s in result.Raw.OrderBy(s => s.ProviderName))
+        Console.WriteLine($"  [{s.ProviderName}] {s.Name} | {s.Transport} | VID {s.VendorId:X4} ({s.VendorIdSource}) PID {s.ProductId:X4} | BT {s.BluetoothAddress ?? "-"} | bat {s.Battery?.Percent?.ToString() ?? "-"} | {s.Key}");
+}
+
+Console.WriteLine("\nPara compartir el resultado: dotnet run --project tools/BatteryStats.Diagnostics -- --raw > diagnostico.txt");
+
+static string Trunc(string s, int n) => s.Length <= n ? s : s[..(n - 1)] + "…";

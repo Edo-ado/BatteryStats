@@ -1,0 +1,35 @@
+# BatteryStats
+
+App de escritorio para Windows que detecta periféricos inalámbricos (Bluetooth LE, Bluetooth Clásico
+y receptores USB 2.4 GHz) y muestra su batería, su estado de carga y su información (nombre, marca,
+tipo), con acceso desde la barra de tareas.
+
+## Cómo ejecutar
+Requiere el SDK de .NET 9.
+
+| Qué | Comando |
+|---|---|
+| App | `dotnet run --project src/BatteryStats.App` |
+| Diagnóstico de dispositivos | `dotnet run --project tools/BatteryStats.Diagnostics -- --raw` |
+| Pruebas | `dotnet test` |
+
+## Estructura
+- `src/BatteryStats.Core`: dominio, catálogo de marcas (`Data/brands.json`), clasificadores y fusión de dispositivos.
+- `src/BatteryStats.Providers.Windows`: proveedores BLE GATT, PnP (batería de Windows) e HID.
+- `src/BatteryStats.App`: interfaz Avalonia (MVVM).
+- `tools/BatteryStats.Diagnostics`: herramienta de consola de la Fase 0.
+- `tests/BatteryStats.Core.Tests`: pruebas unitarias.
+
+## Documentación
+- [01 — Investigación de tecnologías](docs/01-investigacion-tecnologias.md)
+- [02 — Arquitectura de software (opciones)](docs/02-arquitectura.md)
+- [03 — Plan de desarrollo](docs/03-plan-desarrollo.md)
+
+## Requisitos de producto
+- Interfaz oscura, moderna y con estilo gamer; nítida, sin información de relleno ni emojis.
+- Detecta mouse, teclado, auriculares y parlantes.
+- Clasifica cada dispositivo como de marca conocida o genérico.
+- Muestra el nivel de batería y si está cargando.
+- Muestra los dispositivos preferidos en la barra de tareas (bandeja del sistema).
+- Incluye enlaces al software oficial del fabricante cuando existe.
+- Plataforma inicial: Windows 10/11. Después: Apple (ver nota sobre iOS frente a macOS en el doc 01).

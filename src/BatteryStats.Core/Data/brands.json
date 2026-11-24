@@ -1,0 +1,82 @@
+{
+  "_comment": "Catálogo de marcas. VIDs USB en hex (USB-IF), btCompanyIds = Company Identifiers de Bluetooth SIG. Verificar VIDs contra usb.ids y URLs antes de publicar.",
+  "brands": [
+    {
+      "id": "logitech", "name": "Logitech",
+      "usbVids": ["046D"], "btCompanyIds": ["01DA"],
+      "namePatterns": ["logitech", "logi ", "lightspeed", "mx master", "mx keys", "mx anywhere", "g pro", "g502", "g305", "g915", "g733", "astro"],
+      "software": [
+        { "name": "Logitech G HUB", "url": "https://www.logitechg.com/innovation/g-hub.html" },
+        { "name": "Logi Options+", "url": "https://www.logitech.com/software/logi-options-plus.html" }
+      ]
+    },
+    {
+      "id": "razer", "name": "Razer",
+      "usbVids": ["1532"], "btCompanyIds": [],
+      "namePatterns": ["razer", "deathadder", "basilisk", "viper", "naga", "blackwidow", "huntsman", "kraken", "blackshark", "barracuda"],
+      "software": [ { "name": "Razer Synapse", "url": "https://www.razer.com/synapse-4" } ]
+    },
+    {
+      "id": "corsair", "name": "Corsair",
+      "usbVids": ["1B1C"], "btCompanyIds": [],
+      "namePatterns": ["corsair", "harpoon", "dark core", "ironclaw", "virtuoso", "hs80", "hs70"],
+      "software": [ { "name": "Corsair iCUE", "url": "https://www.corsair.com/us/en/s/icue" } ]
+    },
+    {
+      "id": "steelseries", "name": "SteelSeries",
+      "usbVids": ["1038"], "btCompanyIds": [],
+      "namePatterns": ["steelseries", "arctis", "aerox", "rival", "apex"],
+      "software": [ { "name": "SteelSeries GG", "url": "https://steelseries.com/gg" } ]
+    },
+    {
+      "id": "hyperx", "name": "HyperX",
+      "usbVids": ["0951", "03F0"], "btCompanyIds": [],
+      "namePatterns": ["hyperx", "cloud ii", "cloud alpha", "cloud flight", "cloud iii", "pulsefire", "alloy"],
+      "software": [ { "name": "HyperX NGENUITY", "url": "https://hyperx.com/pages/ngenuity" } ]
+    },
+    {
+      "id": "asus", "name": "ASUS ROG",
+      "usbVids": ["0B05"], "btCompanyIds": [],
+      "namePatterns": ["asus", "rog ", "tuf gaming"],
+      "software": [ { "name": "Armoury Crate", "url": "https://rog.asus.com/armoury-crate/" } ]
+    },
+    {
+      "id": "wooting", "name": "Wooting",
+      "usbVids": ["31E3"], "btCompanyIds": [],
+      "namePatterns": ["wooting"],
+      "software": [ { "name": "Wootility", "url": "https://wooting.io/wootility" } ]
+    },
+    {
+      "id": "jabra", "name": "Jabra",
+      "usbVids": ["0B0E"], "btCompanyIds": ["0067"],
+      "namePatterns": ["jabra"],
+      "software": [ { "name": "Jabra Direct", "url": "https://www.jabra.com/software-and-services/jabra-direct" } ]
+    },
+    { "id": "microsoft", "name": "Microsoft", "usbVids": ["045E"], "btCompanyIds": ["0006"], "namePatterns": ["microsoft", "surface", "xbox"], "software": [] },
+    { "id": "sony", "name": "Sony", "usbVids": ["054C"], "btCompanyIds": ["012D"], "namePatterns": ["sony", "wh-", "wf-", "dualsense", "dualshock", "inzone"], "software": [] },
+    { "id": "apple", "name": "Apple", "usbVids": ["05AC"], "btCompanyIds": ["004C"], "namePatterns": ["airpods", "magic mouse", "magic keyboard", "beats"], "software": [] },
+    { "id": "samsung", "name": "Samsung", "usbVids": ["04E8"], "btCompanyIds": ["0075"], "namePatterns": ["samsung", "galaxy buds"], "software": [] },
+    { "id": "bose", "name": "Bose", "usbVids": [], "btCompanyIds": ["009E"], "namePatterns": ["bose", "soundlink"], "software": [] },
+    { "id": "jbl", "name": "JBL (Harman)", "usbVids": ["0ECB"], "btCompanyIds": ["0057"], "namePatterns": ["jbl"], "software": [] },
+    { "id": "google", "name": "Google", "usbVids": ["18D1"], "btCompanyIds": ["00E0"], "namePatterns": ["pixel buds"], "software": [] },
+    { "id": "glorious", "name": "Glorious", "usbVids": [], "btCompanyIds": [], "namePatterns": ["glorious", "model o", "model d", "gmmk"], "software": [ { "name": "Glorious Core", "url": "https://www.gloriousgaming.com/pages/glorious-core" } ] },
+    { "id": "xiaomi", "name": "Xiaomi / Redmi", "usbVids": ["2717"], "btCompanyIds": ["038F"], "namePatterns": ["xiaomi", "redmi"], "software": [] },
+    { "id": "sades", "name": "SADES", "usbVids": [], "btCompanyIds": [], "namePatterns": ["sades"], "software": [] },
+    { "id": "redragon", "name": "Redragon", "usbVids": [], "btCompanyIds": [], "namePatterns": ["redragon"], "software": [] }
+  ],
+  "_chipVendorsComment": "VIDs de fabricantes de chips usados por dispositivos genéricos / marca blanca. Una marca real también puede usarlos: se decide por nombre antes.",
+  "chipVendors": [
+    { "vid": "258A", "name": "Sino Wealth" },
+    { "vid": "04D9", "name": "Holtek" },
+    { "vid": "1A2C", "name": "China Resource Semico" },
+    { "vid": "25A7", "name": "Areson" },
+    { "vid": "248A", "name": "Telink / Maxxter" },
+    { "vid": "1D57", "name": "Xenta" },
+    { "vid": "0C45", "name": "Microdia (Sonix)" },
+    { "vid": "1915", "name": "Nordic Semiconductor" }
+  ],
+  "_btChipVendorsComment": "Company IDs de Bluetooth SIG de fabricantes de chips de audio TWS/genéricos. Verificar contra Assigned Numbers.",
+  "btChipVendors": [
+    { "vid": "05D6", "name": "Zhuhai Jieli" }
+  ]
+}
