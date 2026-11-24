@@ -26,7 +26,7 @@
   <DockPanel Margin="28,22,14,8">
 
     <!-- Encabezado -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,14,22">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,14,22">
       <StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="0">
           <TextBlock Text="BATTERY" FontSize="22" FontWeight="Bold" LetterSpacing="2" />
@@ -34,7 +34,16 @@
         </StackPanel>
         <TextBlock Classes="muted" Text="{Binding Status}" Margin="0,4,0,0" />
       </StackPanel>
-      <Button Grid.Column="1" Classes="primary" VerticalAlignment="Center"
+      <!-- Ajustes: icono lineal de controles deslizantes, sin texto (con tooltip). -->
+      <Button Grid.Column="1" Classes="iconButton" Margin="0,0,10,0" VerticalAlignment="Center"
+              ToolTip.Tip="Ajustes" Command="{Binding OpenSettingsCommand}">
+        <Viewbox Width="20" Height="20">
+          <Canvas Width="24" Height="24">
+            <Path Classes="icon" Data="M4 6 H13 M17 6 H20 M15 4 V8 M4 12 H7 M11 12 H20 M9 10 V14 M4 18 H13 M17 18 H20 M15 16 V20" />
+          </Canvas>
+        </Viewbox>
+      </Button>
+      <Button Grid.Column="2" Classes="primary" VerticalAlignment="Center"
               Content="Actualizar" Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" />
     </Grid>
 
@@ -201,6 +210,82 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- ============ AJUSTES ============ -->
+      <ScrollViewer IsVisible="{Binding IsSettingsOpen}">
+        <StackPanel MaxWidth="560" HorizontalAlignment="Left" Margin="0,0,14,14" Spacing="0"
+                    DataContext="{Binding Settings}" x:DataType="vm:SettingsViewModel">
+
+          <Button Classes="link" Margin="0,0,0,18" HorizontalAlignment="Left" Content="← Volver"
+                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).CloseSettingsCommand}" />
+          <TextBlock Text="Ajustes" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,20" />
+
+          <!-- Avisos -->
+          <TextBlock Classes="tag" Text="AVISOS DE BATERÍA" Margin="0,0,0,10" />
+          <ToggleSwitch IsChecked="{Binding BatteryAlerts}" OnContent="Activados" OffContent="Desactivados" />
+          <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0" IsEnabled="{Binding BatteryAlerts}">
+            <TextBlock Classes="muted" FontSize="13" Text="Avisar de batería baja al llegar a" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding LowThresholdText}" FontSize="15" FontWeight="SemiBold" />
+          </Grid>
+          <Slider Minimum="{Binding MinThreshold}" Maximum="{Binding MaxThreshold}" Value="{Binding LowThreshold}"
+                  TickFrequency="5" IsSnapToTickEnabled="True" IsEnabled="{Binding BatteryAlerts}" />
+
+          <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,18" />
+
+          <!-- Actualización -->
+          <TextBlock Classes="tag" Text="ACTUALIZACIÓN" Margin="0,0,0,10" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="muted" FontSize="13" Text="Leer los dispositivos cada" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" MinWidth="150" ItemsSource="{Binding Intervals}" SelectedItem="{Binding SelectedInterval}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:IntervalOption">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+            <TextBlock Classes="muted" FontSize="13" Text="Iniciar con Windows (oculta en la bandeja)" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartWithWindows}" OnContent="" OffContent="" />
+          </Grid>
+
+          <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,18" />
+
+          <!-- Apariencia -->
+          <TextBlock Classes="tag" Text="COLOR DE ACENTO" Margin="0,0,0,12" />
+          <ItemsControl ItemsSource="{Binding Accents}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AccentChoiceViewModel">
+                <Button Classes="swatch" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}"
+                        ToolTip.Tip="{Binding Name}" Margin="0,0,10,10">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Ellipse Width="14" Height="14" Fill="{Binding Brush}" />
+                    <TextBlock Text="{Binding Name}" FontSize="12" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,18" />
+
+          <!-- Soporte -->
+          <TextBlock Classes="tag" Text="SOPORTE" Margin="0,0,0,10" />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"
+                     Text="El informe recoge qué detectó cada fuente (nombres, identificadores y batería). Sirve para agregar soporte a dispositivos nuevos." />
+          <Button Classes="link" HorizontalAlignment="Left" Content="Exportar informe de diagnóstico"
+                  Command="{Binding ExportDiagnosticsCommand}" />
+          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding ExportStatus}"
+                     IsVisible="{Binding ExportStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+          <TextBlock Classes="muted" FontSize="11" Margin="0,24,0,0" Text="{Binding Version}" />
         </StackPanel>
       </ScrollViewer>
     </Panel>

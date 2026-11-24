@@ -36,6 +36,29 @@ public sealed class StartupRegistrationTests : IDisposable
     }
 
     [Fact]
+    public void Another_existing_copy_does_not_hijack_the_startup_entry()
+    {
+        // Caso real: abrir una compilación de prueba en otra carpeta reescribía el inicio con Windows hacia ella.
+        var s = new StartupRegistration(_key);
+        s.SetEnabled(true);
+        var otherExisting = $"\"{typeof(StartupRegistrationTests).Assembly.Location}\" --minimized";
+        using (var k = Registry.CurrentUser.OpenSubKey(_key, writable: true)!)
+            k.SetValue("BatteryStats", otherExisting);
+
+        s.RefreshPathIfEnabled();
+
+        using var after = Registry.CurrentUser.OpenSubKey(_key)!;
+        Assert.Equal(otherExisting, after.GetValue("BatteryStats"));
+    }
+
+    [Theory]
+    [InlineData("\"C:\\Program Files\\App\\app.exe\" --minimized", "C:\\Program Files\\App\\app.exe")]
+    [InlineData("C:\\app.exe --minimized", "C:\\app.exe")]
+    [InlineData("C:\\app.exe", "C:\\app.exe")]
+    public void Exe_path_is_extracted_from_the_command(string command, string expected) =>
+        Assert.Equal(expected, StartupRegistration.ExePathOf(command));
+
+    [Fact]
     public void Refresh_does_nothing_when_disabled()
     {
         var s = new StartupRegistration(_key);

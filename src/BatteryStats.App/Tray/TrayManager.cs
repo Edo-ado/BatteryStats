@@ -16,6 +16,8 @@ public sealed class TrayManager : IDisposable
     private readonly TrayIcon _appIcon;
     private readonly Dictionary<string, (TrayIcon Icon, string Signature)> _deviceIcons = new();
     private readonly Action<string> _onDeviceIconClick;
+    private readonly Dictionary<string, Action<bool>> _toggleSetters = new();
+    private readonly Dictionary<string, Action<int>> _choiceSetters = new();
 
     /// <summary>Opción con casilla del menú: estado inicial y qué hacer al cambiarla.</summary>
     public sealed record Toggle(string Header, bool IsChecked, Action<bool> OnChanged);
@@ -34,8 +36,8 @@ public sealed class TrayManager : IDisposable
         menu.Items.Add(Item("Abrir BatteryStats", showWindow));
         menu.Items.Add(Item("Actualizar ahora", refresh));
         menu.Items.Add(new NativeMenuItemSeparator());
-        foreach (var c in choices) menu.Items.Add(ChoiceItem(c));
-        foreach (var t in toggles) menu.Items.Add(CheckItem(t));
+        foreach (var c in choices) menu.Items.Add(ChoiceItem(c, _choiceSetters));
+        foreach (var t in toggles) menu.Items.Add(CheckItem(t, _toggleSetters));
         menu.Items.Add(new NativeMenuItemSeparator());
         menu.Items.Add(Item("Salir", exit));
 
@@ -128,7 +130,18 @@ public sealed class TrayManager : IDisposable
     /// <summary>Redibuja el icono de la app (p. ej. al cambiar el color de acento).</summary>
     public void RefreshAppIcon() => _appIcon.Icon = TrayIconRenderer.RenderApp();
 
-    private static NativeMenuItem ChoiceItem(Choice c)
+    /// <summary>Refleja en el menú un cambio hecho desde fuera (p. ej. la pantalla de ajustes).</summary>
+    public void SetToggle(string header, bool isChecked)
+    {
+        if (_toggleSetters.TryGetValue(header, out var set)) set(isChecked);
+    }
+
+    public void SetChoice(string header, int selected)
+    {
+        if (_choiceSetters.TryGetValue(header, out var set)) set(selected);
+    }
+
+    private static NativeMenuItem ChoiceItem(Choice c, Dictionary<string, Action<int>> setters)
     {
         var sub = new NativeMenu();
         var items = new List<NativeMenuItem>();
@@ -144,10 +157,14 @@ public sealed class TrayManager : IDisposable
             items.Add(item);
             sub.Items.Add(item);
         }
+        setters[c.Header] = selected =>
+        {
+            for (var j = 0; j < items.Count; j++) items[j].IsChecked = j == selected;
+        };
         return new NativeMenuItem(c.Header) { Menu = sub };
     }
 
-    private static NativeMenuItem CheckItem(Toggle t)
+    private static NativeMenuItem CheckItem(Toggle t, Dictionary<string, Action<bool>> setters)
     {
         // El estado vive aquí y no en item.IsChecked: así no importa si el menú nativo ya invirtió la casilla por
         // su cuenta antes de Click (si se leyera item.IsChecked, se invertiría dos veces).
@@ -158,6 +175,11 @@ public sealed class TrayManager : IDisposable
             state = !state;
             item.IsChecked = state;
             t.OnChanged(state);
+        };
+        setters[t.Header] = value =>
+        {
+            state = value;
+            item.IsChecked = value;
         };
         return item;
     }

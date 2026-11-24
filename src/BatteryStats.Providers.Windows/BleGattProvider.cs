@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using BatteryStats.Core;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
@@ -13,12 +14,20 @@ namespace BatteryStats.Providers.Windows;
 /// NO aporta batería. La lectura directa del Battery Service (0x2A19) no es fiable: el SADES K2 responde siempre
 /// 100 % mientras Windows (propiedad PnP, la de Configuración → Bluetooth) indica 63 % y el teclado muestra 6/10.
 /// Windows ya lee la batería de los dispositivos BLE por su cuenta; la fuente de batería es PnpBatteryProvider.
+///
+/// La identidad no cambia, así que se lee UNA vez por dispositivo y se recuerda: conectarse y leer el GATT en cada
+/// escaneo costaba 0,5–0,75 s (docs/04-recursos.md). Los que no tienen PnP ID se reintentan cada 10 minutos.
 /// </summary>
 public sealed class BleGattProvider : IBatteryProvider
 {
     private static readonly Guid DeviceInformationService = new("0000180a-0000-1000-8000-00805f9b34fb");
     private static readonly Guid PnpIdCharacteristic = new("00002a50-0000-1000-8000-00805f9b34fb");
     private static readonly TimeSpan PerDeviceTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan RetryWithoutIdentity = TimeSpan.FromMinutes(10);
+
+    // Clave: Id del endpoint de asociación (incluye adaptador y dirección del dispositivo, estable).
+    // Valor: la identidad leída (null = el dispositivo no expone PnP ID) y cuándo se leyó.
+    private readonly ConcurrentDictionary<string, (DeviceSnapshot? Identity, DateTimeOffset ReadAt)> _identities = new();
 
     public string Name => "BLE GATT (identidad)";
     public int Priority => 5;
@@ -33,9 +42,17 @@ public sealed class BleGattProvider : IBatteryProvider
         foreach (var di in paired)
         {
             ct.ThrowIfCancellationRequested();
+            if (_identities.TryGetValue(di.Id, out var known)
+                && (known.Identity is not null || DateTimeOffset.Now - known.ReadAt < RetryWithoutIdentity))
+            {
+                if (known.Identity is not null) result.Add(known.Identity);
+                continue;
+            }
+
             try
             {
                 var snap = await ReadDevice(di, ct).WaitAsync(PerDeviceTimeout, ct);
+                _identities[di.Id] = (snap, DateTimeOffset.Now);
                 if (snap is not null) result.Add(snap);
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)

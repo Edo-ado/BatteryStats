@@ -36,8 +36,23 @@ public static class AccentPalette
         Current = color;
         app.Resources["AccentBrush"] = new SolidColorBrush(color);
         app.Resources["AccentHoverBrush"] = new SolidColorBrush(Lighten(color, 0.2));
+
+        // Controles estándar de Fluent (interruptores, deslizadores, casillas, desplegables): el mismo acento en vez
+        // del azul de Windows. Fluent deriva sus pinceles de estas claves.
+        app.Resources["SystemAccentColor"] = color;
+        app.Resources["SystemAccentColorLight1"] = Lighten(color, 0.15);
+        app.Resources["SystemAccentColorLight2"] = Lighten(color, 0.3);
+        app.Resources["SystemAccentColorLight3"] = Lighten(color, 0.45);
+        app.Resources["SystemAccentColorDark1"] = Darken(color, 0.15);
+        app.Resources["SystemAccentColorDark2"] = Darken(color, 0.3);
+        app.Resources["SystemAccentColorDark3"] = Darken(color, 0.45);
         Changed?.Invoke(color);
     }
+
+    private static Color Darken(Color c, double amount) => Color.FromRgb(
+        (byte)(c.R * (1 - amount)),
+        (byte)(c.G * (1 - amount)),
+        (byte)(c.B * (1 - amount)));
 
     private static Color Lighten(Color c, double amount) => Color.FromRgb(
         (byte)(c.R + (255 - c.R) * amount),

@@ -18,6 +18,9 @@ public sealed class AppSettings
 
     /// <summary>Color de acento (hex de AccentPalette).</summary>
     public string AccentColor { get; set; } = "#00E5A0";
+
+    /// <summary>Cada cuánto se escanean los dispositivos (30, 60, 120 o 300 s).</summary>
+    public int RefreshIntervalSeconds { get; set; } = 60;
 }
 
 /// <summary>Ajustes en %APPDATA%\BatteryStats\settings.json.</summary>

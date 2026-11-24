@@ -9,13 +9,19 @@ namespace BatteryStats.App.ViewModels;
 
 public partial class MainViewModel(BatteryScanner scanner, SettingsStore settings) : ObservableObject
 {
-    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(60);
+    private TimeSpan _refreshInterval = TimeSpan.FromSeconds(60);
     private DispatcherTimer? _timer;
 
     public ObservableCollection<DeviceCardViewModel> Devices { get; } = [];
 
     /// <summary>Último resultado completo (lo usa la bandeja).</summary>
     public IReadOnlyList<MergedDevice> LastDevices { get; private set; } = [];
+
+    /// <summary>Último escaneo completo, con datos crudos (para el informe de diagnóstico).</summary>
+    public ScanResult? LastResult { get; private set; }
+
+    /// <summary>Pantalla de ajustes (la crea la App, que tiene acceso a la bandeja y al registro).</summary>
+    public SettingsViewModel? Settings { get; set; }
 
     public IReadOnlySet<string> PinnedDevices => settings.Current.PinnedDevices;
 
@@ -31,11 +37,25 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
     [NotifyPropertyChangedFor(nameof(IsDetailOpen), nameof(IsListVisible))]
     private DeviceCardViewModel? _selectedDevice;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDetailOpen), nameof(IsListVisible))]
+    private bool _isSettingsOpen;
+
+    [RelayCommand]
+    private void OpenSettings()
+    {
+        Settings?.Sync();
+        IsSettingsOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseSettings() => IsSettingsOpen = false;
+
     private string? _selectedId;
     [ObservableProperty] private bool _selectedDisconnected;
 
-    public bool IsDetailOpen => SelectedDevice is not null;
-    public bool IsListVisible => SelectedDevice is null;
+    public bool IsDetailOpen => SelectedDevice is not null && !IsSettingsOpen;
+    public bool IsListVisible => SelectedDevice is null && !IsSettingsOpen;
 
     [RelayCommand]
     private void OpenDetail(DeviceCardViewModel card)
@@ -52,10 +72,17 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
         SelectedDevice = null;
     }
 
+    /// <summary>Cambia cada cuánto se escanea (ajuste de la app); se aplica al momento si ya arrancó.</summary>
+    public void SetRefreshInterval(TimeSpan interval)
+    {
+        _refreshInterval = interval;
+        if (_timer is not null) _timer.Interval = interval;
+    }
+
     public void Start()
     {
         _ = RefreshAsync();
-        _timer = new DispatcherTimer { Interval = RefreshInterval };
+        _timer = new DispatcherTimer { Interval = _refreshInterval };
         _timer.Tick += async (_, _) => await RefreshAsync();
         _timer.Start();
     }
@@ -69,6 +96,7 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
         {
             var result = await Task.Run(() => scanner.ScanAsync());
             LastDevices = result.Devices;
+            LastResult = result;
             ApplyInitialPins(result.Devices);
 
             var visible = result.Devices
