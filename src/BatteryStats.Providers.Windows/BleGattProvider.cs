@@ -7,9 +7,12 @@ using Windows.Storage.Streams;
 namespace BatteryStats.Providers.Windows;
 
 /// <summary>
-/// Lee el Battery Service estándar (0x180F / 0x2A19) de los dispositivos BLE emparejados y conectados,
-/// y el PnP ID (0x2A50) del Device Information Service para identificar la marca.
-/// Más prioritario que la propiedad PnP porque el valor se lee directamente del dispositivo.
+/// Identifica los dispositivos BLE conectados: tipo (Appearance) y PnP ID (0x2A50 del Device Information
+/// Service) para la marca.
+///
+/// NO aporta batería. La lectura directa del Battery Service (0x2A19) no es fiable: el SADES K2 responde siempre
+/// 100 % mientras Windows (propiedad PnP, la de Configuración → Bluetooth) indica 63 % y el teclado muestra 6/10.
+/// Windows ya lee la batería de los dispositivos BLE por su cuenta; la fuente de batería es PnpBatteryProvider.
 /// </summary>
 public sealed class BleGattProvider : IBatteryProvider
 {
@@ -17,13 +20,14 @@ public sealed class BleGattProvider : IBatteryProvider
     private static readonly Guid PnpIdCharacteristic = new("00002a50-0000-1000-8000-00805f9b34fb");
     private static readonly TimeSpan PerDeviceTimeout = TimeSpan.FromSeconds(5);
 
-    public string Name => "BLE GATT (Battery Service)";
-    public int Priority => 20;
+    public string Name => "BLE GATT (identidad)";
+    public int Priority => 5;
 
     public async Task<IReadOnlyList<DeviceSnapshot>> ScanAsync(CancellationToken ct = default)
     {
-        var selector = BluetoothLEDevice.GetDeviceSelectorFromPairingState(true);
-        var paired = await DeviceInformation.FindAllAsync(selector).AsTask(ct);
+        // Solo los BLE conectados ahora; el selector es de "association endpoints" y requiere ese tipo.
+        var selector = BluetoothLEDevice.GetDeviceSelectorFromConnectionStatus(BluetoothConnectionStatus.Connected);
+        var paired = await DeviceInformation.FindAllAsync(selector, [], DeviceInformationKind.AssociationEndpoint).AsTask(ct);
         var result = new List<DeviceSnapshot>();
 
         foreach (var di in paired)
@@ -48,16 +52,6 @@ public sealed class BleGattProvider : IBatteryProvider
         using var dev = await BluetoothLEDevice.FromIdAsync(di.Id).AsTask(ct);
         if (dev is null || dev.ConnectionStatus != BluetoothConnectionStatus.Connected) return null;
 
-        int? percent = null;
-        var batt = await dev.GetGattServicesForUuidAsync(GattServiceUuids.Battery, BluetoothCacheMode.Uncached).AsTask(ct);
-        if (batt.Status == GattCommunicationStatus.Success && batt.Services.Count > 0)
-        {
-            using var svc = batt.Services[0];
-            var bytes = await ReadCharacteristic(svc, GattCharacteristicUuids.BatteryLevel, ct);
-            if (bytes is { Length: > 0 }) percent = Math.Clamp((int)bytes[0], 0, 100);
-            foreach (var s in batt.Services.Skip(1)) s.Dispose();
-        }
-
         ushort? vid = null, pid = null;
         var source = VendorIdSource.Unknown;
         var dis = await dev.GetGattServicesForUuidAsync(DeviceInformationService, BluetoothCacheMode.Cached).AsTask(ct);
@@ -74,7 +68,7 @@ public sealed class BleGattProvider : IBatteryProvider
             }
         }
 
-        if (percent is null && vid is null) return null;
+        if (vid is null) return null;
 
         return new DeviceSnapshot
         {
@@ -88,7 +82,6 @@ public sealed class BleGattProvider : IBatteryProvider
             VendorIdSource = source,
             ProductId = pid,
             BluetoothAddress = dev.BluetoothAddress.ToString("X12"),
-            Battery = percent is null ? null : new BatteryInfo(percent, ChargingState.Unknown, Name, DateTimeOffset.Now),
         };
     }
 

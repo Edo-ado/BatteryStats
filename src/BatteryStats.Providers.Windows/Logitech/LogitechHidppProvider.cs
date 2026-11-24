@@ -41,6 +41,7 @@ public sealed class LogitechHidppProvider : IBatteryProvider
 
             // Por USB puede ser un receptor (1..6) o un dispositivo por cable (0xFF). Por Bluetooth siempre 0xFF.
             byte[] indices = transport == Transport.Usb ? [0xFF, 1, 2, 3, 4, 5, 6] : [0xFF];
+            var found = 0;
 
             foreach (var idx in indices)
             {
@@ -71,10 +72,46 @@ public sealed class LogitechHidppProvider : IBatteryProvider
                     BluetoothAddress = parsed.BluetoothAddress,
                     Battery = battery,
                 });
+                found++;
+            }
+
+            // Receptor enchufado pero sin ningún dispositivo encendido: se marca como no conectado para
+            // que la entrada HID "USB Receiver" no aparezca como si fuera un mouse activo.
+            if (IsIdleReceiver(found, transport, TryGetProduct(dev)))
+            {
+                result.Add(new DeviceSnapshot
+                {
+                    Key = $"{baseKey}:sin-dispositivo",
+                    Name = "Receptor Logitech",
+                    ProviderName = Name,
+                    Priority = Priority,
+                    Transport = transport,
+                    VendorId = (ushort)dev.VendorID,
+                    VendorIdSource = VendorIdSource.Usb,
+                    ProductId = (ushort)dev.ProductID,
+                    IsConnected = false,
+                });
             }
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Solo un RECEPTOR (Unifying, Bolt, Lightspeed: se identifican como "USB Receiver") sin respuesta en ningún
+    /// índice se considera "sin dispositivo". Un Logitech por cable o un headset que no hable HID++ 2.0, o un
+    /// timeout puntual con G HUB abierto, no deben ocultar el dispositivo: se sigue mostrando sin batería.
+    /// </summary>
+    public static bool IsIdleReceiver(int devicesFound, Transport transport, string? productName) =>
+        devicesFound == 0
+        && transport == Transport.Usb
+        && productName is not null
+        && productName.Contains("Receiver", StringComparison.OrdinalIgnoreCase);
+
+    private static string? TryGetProduct(HidDevice dev)
+    {
+        try { return dev.GetProductName(); }
+        catch { return null; }
     }
 
     private static bool IsHidppLongCollection(HidDevice dev)

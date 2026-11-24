@@ -40,6 +40,7 @@ Objetivo: confirmar con **tus dispositivos reales** qué funciona antes de dise�
 ## Fase 4 — Proveedores de marca (2.4 GHz)
 Ordenados según los dispositivos que tengas o los más populares:
 - [x] Logitech HID++ 2.0 (receptores Unifying, Bolt y Lightspeed; batería y carga).
+- [x] SADES Skyblade 97 por 2.4G: identificado con nombre y marca. La batería no está disponible: el teclado no la envía al PC (ver doc 01).
 - [ ] Razer (tabla de PIDs y transaction IDs).
 - [ ] Headsets (SteelSeries, HyperX, etc.) a partir de los protocolos de HeadsetControl.
 - [ ] Corsair vía iCUE SDK (opcional).

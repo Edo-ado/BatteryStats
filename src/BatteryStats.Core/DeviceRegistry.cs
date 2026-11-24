@@ -12,7 +12,14 @@ public sealed record MergedDevice(
     string? Manufacturer,
     BatteryInfo? Battery,
     BrandMatch Brand,
-    IReadOnlyList<DeviceSnapshot> Sources);
+    IReadOnlyList<DeviceSnapshot> Sources)
+{
+    /// <summary>Conectado salvo que alguna fuente sepa que no lo está.</summary>
+    public bool IsConnected => Sources.All(s => s.IsConnected);
+
+    /// <summary>Pista de la fuente más prioritaria que tenga una.</summary>
+    public string? Hint => Sources.OrderByDescending(s => s.Priority).Select(s => s.Hint).FirstOrDefault(h => h is not null);
+}
 
 /// <summary>
 /// Fusiona los snapshots de varios proveedores en dispositivos únicos.
@@ -65,7 +72,9 @@ public sealed class DeviceRegistry(BrandClassifier classifier)
     {
         var byPriority = g.OrderByDescending(s => s.Priority).ToList();
 
+        // Preferencia: % real > nivel crudo > cualquier dato (p. ej. solo estado de carga).
         var battery = byPriority.Select(s => s.Battery).FirstOrDefault(b => b?.Percent is not null)
+                      ?? byPriority.Select(s => s.Battery).FirstOrDefault(b => b?.RawLevel is not null)
                       ?? byPriority.Select(s => s.Battery).FirstOrDefault(b => b is not null);
 
         var name = byPriority.Select(s => s.Name).Where(IsMeaningfulName).FirstOrDefault() ?? byPriority[0].Name;

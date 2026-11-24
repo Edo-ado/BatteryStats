@@ -46,7 +46,7 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
             ApplyInitialPins(result.Devices);
 
             var visible = result.Devices
-                .Where(d => d.Kind != DeviceKind.Other || d.Battery is not null)
+                .Where(d => d.IsConnected && (d.Kind != DeviceKind.Other || d.Battery is not null))
                 .Select(d => new DeviceCardViewModel(d, settings.Current.PinnedDevices.Contains(d.Id), SetPinned))
                 .ToList();
 
@@ -55,7 +55,7 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
 
             IsEmpty = Devices.Count == 0;
             var failed = result.Runs.Count(r => r.Error is not null);
-            Status = $"{Devices.Count} dispositivos  ·  actualizado {DateTime.Now:HH:mm}"
+            Status = $"{Devices.Count} conectados  ·  actualizado {DateTime.Now:HH:mm}"
                      + (failed > 0 ? $"  ·  {failed} fuente(s) con error" : "");
             Changed?.Invoke();
         }
@@ -73,7 +73,7 @@ public partial class MainViewModel(BatteryScanner scanner, SettingsStore setting
     private void ApplyInitialPins(IReadOnlyList<MergedDevice> devices)
     {
         if (settings.Current.InitialPinDone) return;
-        var withBattery = devices.Where(d => d.Battery?.Percent is not null).ToList();
+        var withBattery = devices.Where(d => d.IsConnected && d.Battery?.Percent is not null).ToList();
         if (withBattery.Count == 0) return;
 
         foreach (var d in withBattery) settings.Current.PinnedDevices.Add(d.Id);

@@ -184,3 +184,58 @@ public class KindAndNameTests
         Assert.Equal("xiaomi", c.Classify(new DeviceSnapshot { Key = "x", Name = "Redmi Buds 5", ProviderName = "t" }).Brand!.Id);
     }
 }
+
+public class ConnectionStateTests
+{
+    private static readonly DeviceRegistry Registry = new(new BrandClassifier(BrandCatalog.LoadEmbedded()));
+
+    [Fact]
+    public void Device_is_disconnected_if_any_source_knows_it()
+    {
+        var hid = new DeviceSnapshot { Key = "Usb:046D:C539", Name = "USB Receiver", ProviderName = "HID", VendorId = 0x046D, ProductId = 0xC539, Transport = Transport.Usb };
+        var receiver = hid with { Key = "Usb:046D:C539:sin-dispositivo", ProviderName = "Logitech HID++", Priority = 30, IsConnected = false };
+        Assert.False(Assert.Single(Registry.Merge([hid, receiver])).IsConnected);
+    }
+
+    [Fact]
+    public void Connected_by_default()
+    {
+        var s = new DeviceSnapshot { Key = "k", Name = "Algo", ProviderName = "p" };
+        Assert.True(Assert.Single(Registry.Merge([s])).IsConnected);
+    }
+}
+
+public class SpoofedVidTests
+{
+    private static readonly BrandClassifier Classifier = new(BrandCatalog.LoadEmbedded());
+
+    [Fact]
+    public void Name_of_another_brand_beats_copied_logitech_vid()
+    {
+        // Caso real: el teclado BLE SADES K2 informa PnP ID 046D:B35A (Logitech).
+        var m = Classifier.Classify(new DeviceSnapshot { Key = "k", Name = "SADES K2", ProviderName = "t", VendorId = 0x046D, ProductId = 0xB35A, VendorIdSource = VendorIdSource.Usb });
+        Assert.Equal("sades", m.Brand!.Id);
+        Assert.Contains("copiado", m.Reason);
+    }
+
+    [Fact]
+    public void Real_logitech_name_and_vid_agree()
+    {
+        var m = Classifier.Classify(new DeviceSnapshot { Key = "k", Name = "MX Keys", ProviderName = "t", VendorId = 0x046D, VendorIdSource = VendorIdSource.Usb });
+        Assert.Equal("logitech", m.Brand!.Id);
+    }
+
+    [Fact]
+    public void Windows_battery_beats_direct_gatt_read_for_ble()
+    {
+        var registry = new DeviceRegistry(new BrandClassifier(BrandCatalog.LoadEmbedded()));
+        var pnp = new DeviceSnapshot { Key = "p", Name = "SADES K2", ProviderName = "PnP", Priority = 10, BluetoothAddress = "FF19001B45C6", Transport = Transport.BluetoothLE,
+            Battery = new BatteryInfo(58, ChargingState.Unknown, "PnP", DateTimeOffset.Now) };
+        var gatt = pnp with { Key = "g", ProviderName = "GATT", Priority = 5, VendorId = 0x046D, ProductId = 0xB35A, VendorIdSource = VendorIdSource.Usb,
+            Battery = new BatteryInfo(100, ChargingState.Unknown, "GATT", DateTimeOffset.Now) };
+
+        var d = Assert.Single(registry.Merge([pnp, gatt]));
+        Assert.Equal(58, d.Battery!.Percent);
+        Assert.Equal("sades", d.Brand.Brand!.Id);
+    }
+}

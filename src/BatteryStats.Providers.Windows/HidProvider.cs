@@ -20,7 +20,11 @@ public sealed class HidProvider : IBatteryProvider
     public string Name => "HID";
     public int Priority => 1;
 
-    public Task<IReadOnlyList<DeviceSnapshot>> ScanAsync(CancellationToken ct = default)
+    /// <summary>ContainerId que Windows asigna al propio PC: todo lo que cuelga de él es hardware interno.</summary>
+    private static readonly Guid ThisComputerContainer = new("00000000-0000-0000-ffff-ffffffffffff");
+    private const string ContainerIdKey = "System.Devices.ContainerId";
+
+    public async Task<IReadOnlyList<DeviceSnapshot>> ScanAsync(CancellationToken ct = default)
     {
         var groups = new Dictionary<string, Acc>();
 
@@ -38,12 +42,17 @@ public sealed class HidProvider : IBatteryProvider
             if (!groups.TryGetValue(key, out var acc))
                 groups[key] = acc = new Acc(key, vid, pid, transport, parsed.BluetoothAddress);
 
+            acc.Path ??= dev.DevicePath;
             acc.Product ??= TryGet(dev.GetProductName);
             acc.Manufacturer ??= TryGet(dev.GetManufacturer);
             foreach (var usage in TryGetUsages(dev)) acc.Usages.Add(usage);
         }
 
-        IReadOnlyList<DeviceSnapshot> list = groups.Values.Select(a => new DeviceSnapshot
+        var external = new List<Acc>();
+        foreach (var a in groups.Values)
+            if (!await ShouldExcludeAsync(a.Path, ct)) external.Add(a);
+
+        return external.Select(a => new DeviceSnapshot
         {
             Key = a.Key,
             Name = a.Product ?? $"HID {a.Vid:X4}:{a.Pid:X4}",
@@ -57,8 +66,46 @@ public sealed class HidProvider : IBatteryProvider
             Manufacturer = a.Manufacturer,
             BluetoothAddress = a.Address,
         }).ToList();
+    }
 
-        return Task.FromResult(list);
+    // Buses físicos de los que puede colgar un periférico HID.
+    private static readonly string[] PhysicalBuses = ["USB\\", "BTHENUM\\", "BTHLEDEVICE\\", "BTHLE\\"];
+    private const string InstanceIdKey = "System.Devices.DeviceInstanceId";
+    private const string ParentKey = "System.Devices.Parent";
+
+    /// <summary>
+    /// Excluye lo que no es un periférico:
+    /// - hardware interno del PC (ContainerId del propio equipo), p. ej. el teclado del portátil GIGABYTE 0414:8105;
+    /// - dispositivos virtuales cuyo padre no es un bus USB/Bluetooth, p. ej. "Logitech G HUB Virtual Keyboard"
+    ///   (046D:C232, padre LGHUBDevice\… bajo ROOT\SYSTEM) o los touchpads I2C (padre ACPI\…).
+    /// Ante cualquier duda (consulta fallida) se muestra.
+    /// </summary>
+    private static async Task<bool> ShouldExcludeAsync(string? path, CancellationToken ct)
+    {
+        if (path is null) return false;
+        try
+        {
+            var iface = await global::Windows.Devices.Enumeration.DeviceInformation
+                .CreateFromIdAsync(path, [ContainerIdKey, InstanceIdKey], global::Windows.Devices.Enumeration.DeviceInformationKind.DeviceInterface)
+                .AsTask(ct);
+
+            if (iface.Properties.TryGetValue(ContainerIdKey, out var c) && c is Guid g && g == ThisComputerContainer)
+                return true;
+
+            if (iface.Properties.TryGetValue(InstanceIdKey, out var i) && i is string instanceId)
+            {
+                var node = await global::Windows.Devices.Enumeration.DeviceInformation
+                    .CreateFromIdAsync(instanceId, [ParentKey], global::Windows.Devices.Enumeration.DeviceInformationKind.Device)
+                    .AsTask(ct);
+                if (node.Properties.TryGetValue(ParentKey, out var p) && p is string parent && parent.Length > 0)
+                    return !PhysicalBuses.Any(b => parent.StartsWith(b, StringComparison.OrdinalIgnoreCase));
+            }
+            return false;
+        }
+        catch (Exception) when (!ct.IsCancellationRequested)
+        {
+            return false;
+        }
     }
 
     /// <summary>Usages de nivel superior (página &lt;&lt; 16 | usage), útiles también para diagnóstico.</summary>
@@ -106,6 +153,7 @@ public sealed class HidProvider : IBatteryProvider
         public ushort Pid { get; } = pid;
         public Transport Transport { get; } = transport;
         public string? Address { get; } = address;
+        public string? Path { get; set; }
         public string? Product { get; set; }
         public string? Manufacturer { get; set; }
         public HashSet<uint> Usages { get; } = [];
